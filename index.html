@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathHelp — Nền tảng học Đại số tuyến tính trực quan &amp; tương tác</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#gioi-thieu" aria-label="MathHelp — Trang chủ">
+        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="9" fill="#0c1d36"/>
+          <path d="M8 26H28M8 26V8" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M17 9L21 20" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="2.5 2.5"/>
+          <circle cx="25" cy="18" r="2.5" fill="#22d3ee"/>
+          <circle cx="17" cy="9" r="2.5" fill="#f59e0b"/>
+        </svg>
+        <span>
+          MathHelp
+          <span class="brand-sub">Đại số tuyến tính trực quan</span>
+        </span>
+      </a>
+
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
+        Menu
+      </button>
+
+      <nav aria-label="Điều hướng chính">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="#gioi-thieu">Giới thiệu</a></li>
+          <li><a href="#tinh-nang">Tính năng</a></li>
+          <li><a href="#lo-trinh">Lộ trình</a></li>
+          <li><a href="#cong-cu">Công cụ</a></li>
+          <li><a href="#vai-tro">Vai trò</a></li>
+          <li><a href="#gop-y">Góp ý</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="btn-open-role-modal" class="role-chip" aria-haspopup="dialog">
+          Sinh viên (Demo cục bộ)
+        </button>
+        <a class="btn btn-primary btn-sm" href="app.html#/overview">Bắt đầu học</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero + Live Interactive Preview -->
+    <section id="gioi-thieu" class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-badge">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <circle cx="8" cy="8" r="6"/>
+            </svg>
+            Học phần Đại số tuyến tính · Trọng tâm Bài 9, 10, 11, 13
+          </span>
+          <h1>Hiểu bản chất <span class="hl">Đại số tuyến tính</span> qua mô phỏng và công cụ tính thật</h1>
+          <p class="hero-lead">
+            Tra cứu đầy đủ 13 bài giảng chuẩn hóa từ tài liệu môn học, tự thao tác trên phép chiếu vuông góc, bình phương tối thiểu, ma trận đối xứng/Cholesky và phân tích SVD – giả nghịch đảo Moore–Penrose ngay trên trình duyệt.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-accent btn-lg" href="app.html#/lesson/9">Khám phá bài học</a>
+            <a class="btn btn-ghost-dark btn-lg" href="app.html#/tools/projection">Thử công cụ tương tác</a>
+          </div>
+
+          <div class="hero-stats" aria-label="Phạm vi nội dung hiện có trên website">
+            <div class="hero-stat">
+              <strong>13 Bài</strong>
+              <span>Biên soạn từ tài liệu gốc</span>
+            </div>
+            <div class="hero-stat">
+              <strong>3 Công cụ</strong>
+              <span>Tính toán &amp; kiểm tra lỗi thật</span>
+            </div>
+            <div class="hero-stat">
+              <strong>16 Bài tập</strong>
+              <span>Gợi ý từng bước &amp; lưu tiến độ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Interactive Preview Widget -->
+        <div id="trai-nghiem" class="preview-card" aria-label="Khu vực trải nghiệm nhanh">
+          <div class="preview-top">
+            <div class="preview-tabs" role="tablist" aria-label="Chế độ xem thử mô phỏng">
+              <button type="button" class="preview-tab active" role="tab" aria-selected="true" data-preview-mode="projection">
+                Phép chiếu vuông góc (Bài 9)
+              </button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview-mode="svd">
+                Biến đổi &amp; SVD 2×2 (Bài 11)
+              </button>
+            </div>
+            <span style="font-size:0.78rem; color:#94a3b8;">Kéo điểm b hoặc thanh trượt</span>
+          </div>
+
+          <div class="preview-stage">
+            <div class="preview-canvas-wrap">
+              <canvas id="hero-canvas" role="img" aria-label="Biểu đồ hình học tuyến tính tương tác hiển thị phép chiếu vuông góc hoặc ảnh đường tròn đơn vị qua ma trận 2 nhân 2"></canvas>
+            </div>
+
+            <div id="hero-legend" class="preview-legend"></div>
+
+            <!-- Controls for Projection mode -->
+            <div id="controls-proj" class="preview-controls">
+              <div class="mini-slider">
+                <label for="hp-bx">b₁ (hoành độ b) <span id="hp-bx-val">2.5</span></label>
+                <input id="hp-bx" type="range" min="-3.5" max="3.5" step="0.1" value="2.5">
+              </div>
+              <div class="mini-slider">
+                <label for="hp-by">b₂ (tung độ b) <span id="hp-by-val">3.0</span></label>
+                <input id="hp-by" type="range" min="-3.5" max="3.5" step="0.1" value="3.0">
+              </div>
+              <div class="mini-slider" style="grid-column: 1 / -1;">
+                <label for="hp-angle">Góc đường thẳng C(a) <span id="hp-angle-val">25°</span></label>
+                <input id="hp-angle" type="range" min="-80" max="80" step="5" value="25">
+              </div>
+            </div>
+
+            <!-- Controls for SVD 2x2 mode -->
+            <div id="controls-svd" class="preview-controls" hidden>
+              <div class="preset-row" role="group" aria-label="Ma trận mẫu 2 nhân 2">
+                <button type="button" class="mini-pill-btn active" data-svd-preset="shear">Trượt [[1.4, 0.8], [0, 1]]</button>
+                <button type="button" class="mini-pill-btn" data-svd-preset="spd">Đối xứng XĐD [[2, 0.8], [0.8, 1.2]]</button>
+                <button type="button" class="mini-pill-btn" data-svd-preset="rank1">Hạng 1 [[1.2, 0.9], [1.6, 1.2]]</button>
+                <button type="button" class="mini-pill-btn" data-svd-preset="rot">Quay 45° + Giãn</button>
+              </div>
+            </div>
+
+            <div class="preview-footer">
+              <div id="hero-readout" class="preview-readout" aria-live="polite"></div>
+              <a id="hero-tool-link" class="btn btn-primary btn-sm" href="app.html#/tools/projection">Mở công cụ đầy đủ →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Blocks (2x2) -->
+    <section id="tinh-nang" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Thiết kế cho tự học hiệu quả</span>
+          <h2>Mọi thứ cần thiết để hiểu sâu thay vì học thuộc lòng</h2>
+          <p>Kết nối chặt chẽ giữa định lý trong bài giảng, công cụ tính từng bước và bài tập phản hồi tức thì.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card feature-card">
+            <div class="icon-badge" style="background: var(--primary-soft); color: var(--primary);" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Thư viện 13 bài học chuẩn hóa từ tài liệu</h3>
+              <p>Trình bày đầy đủ Bài 1–13 từ bộ slide môn học, đặc biệt đi sâu vào 4 chủ đề cốt lõi Bài 9, 10, 11 và 13 với công thức rõ nét, ví dụ từng bước và ghi chú các điểm cần đối chiếu.</p>
+            </div>
+          </article>
+
+          <article class="card feature-card">
+            <div class="icon-badge" style="background: var(--cyan-soft); color: var(--cyan);" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <path d="M7 17L17 7M7 17h5M17 7v5"/>
+              </svg>
+            </div>
+            <div>
+              <h3>3 công cụ tính toán thực tế có kiểm tra điều kiện</h3>
+              <p>Không chỉ ra đáp số: công cụ tự kiểm tra hạng cột trước khi tính (AᵀA)⁻¹, tự lọc cột trụ D khi thiếu hạng, kiểm tra đối xứng trước khi chạy Cholesky và xác minh 4 tiên đề Moore–Penrose.</p>
+            </div>
+          </article>
+
+          <article class="card feature-card">
+            <div class="icon-badge" style="background: var(--violet-soft); color: var(--violet);" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Luyện tập trắc nghiệm &amp; nhập số có gợi ý từng bước</h3>
+              <p>Ngân hàng 16 câu hỏi trọng tâm cho Bài 9, 10, 11, 13. Hỗ trợ trộn thứ tự câu hỏi và phương án, mở gợi ý khi gặp khó, xem lời giải chi tiết và thử lại không giới hạn.</p>
+            </div>
+          </article>
+
+          <article class="card feature-card">
+            <div class="icon-badge" style="background: var(--emerald-soft); color: var(--emerald);" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 7v5l3 2"/>
+              </svg>
+            </div>
+            <div>
+              <h3>Theo dõi tiến độ &amp; tiếp tục đúng phần đang dở</h3>
+              <p>Đánh dấu trạng thái Chưa học / Đang học / Hoàn thành từng chương và lưu điểm tự luyện ngay trên trình duyệt bằng localStorage — không cần tạo tài khoản hay gửi dữ liệu ra ngoài.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curriculum Roadmap -->
+    <section id="lo-trinh" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Lộ trình học phần</span>
+          <h2>Danh mục 13 bài giảng Đại số tuyến tính</h2>
+          <p>Trọng tâm thực hành nằm ở 4 chương nâng cao (Bài 9, 10, 11, 13), kết nối liền mạch với nền tảng Bài 1–8 và Bài 12 từ bộ tài liệu môn học.</p>
+        </div>
+
+        <div class="roadmap-toolbar">
+          <div class="filter-pills" role="group" aria-label="Lọc danh sách bài học">
+            <button type="button" class="filter-pill active" data-filter="core">Trọng tâm (Bài 9, 10, 11, 13)</button>
+            <button type="button" class="filter-pill" data-filter="all">Tất cả 13 bài</button>
+            <button type="button" class="filter-pill" data-filter="foundation">Nền tảng (Bài 1–8, 12)</button>
+          </div>
+          <div id="landing-progress-pill" class="roadmap-progress-pill">Tiến độ: 0 / 13 bài hoàn thành</div>
+        </div>
+
+        <div id="curriculum-grid" class="curriculum-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tools Showcase -->
+    <section id="cong-cu" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Phòng thí nghiệm tính toán</span>
+          <h2>Ba công cụ tương tác bám sát tài liệu môn học</h2>
+          <p>Mỗi công cụ đều kiểm tra đầu vào hợp lệ, ghi rõ giới hạn kích thước và giải thích bước tính tương ứng với định lý trong bài học.</p>
+        </div>
+
+        <div class="tools-grid">
+          <article class="card tool-card">
+            <span class="pill pill-emerald" style="align-self:flex-start;">Bài 9 · Phép chiếu &amp; LS</span>
+            <h3>Phép chiếu &amp; Bình phương tối thiểu</h3>
+            <p style="font-size:0.92rem; color:var(--text-muted);">
+              Giải hệ chuẩn tắc AᵀAx̂ = Aᵀb, minh họa vector b, hình chiếu p và sai số e = b − p, đồng thời khớp đường thẳng / parabol gần nhất tập điểm dữ liệu.
+            </p>
+            <ul>
+              <li>Hỗ trợ ma trận cỡ 2×1 đến 4×3 và 3–8 điểm khớp đa thức.</li>
+              <li>Tự phát hiện thiếu hạng cột r(A) &lt; n, tách ma trận cột trụ D thay vì nghịch đảo AᵀA.</li>
+              <li>Tích hợp sẵn Ví dụ 1, Ví dụ 2 và Parabol từ 9.pdf.</li>
+            </ul>
+            <a class="btn btn-primary btn-sm" href="app.html#/tools/projection">Mở công cụ Phép chiếu</a>
+          </article>
+
+          <article class="card tool-card">
+            <span class="pill pill-violet" style="align-self:flex-start;">Bài 11 &amp; 13 · SVD &amp; A⁺</span>
+            <h3>Khám phá SVD &amp; Giả nghịch đảo A⁺</h3>
+            <p style="font-size:0.92rem; color:var(--text-muted);">
+              Phân tích A = UΣVᵀ bằng thuật toán Jacobi ổn định, hiển thị 4 cơ sở trực chuẩn và tính ma trận giả nghịch đảo Moore–Penrose A⁺ = VΣ⁺Uᵀ.
+            </p>
+            <ul>
+              <li>Hỗ trợ ma trận thực cỡ 2×2, 2×3, 3×2, 3×3.</li>
+              <li>Kiểm chứng trực tiếp sai số ||A − UΣVᵀ||_F và cả 4 tiên đề Moore–Penrose.</li>
+              <li>Vẽ ảnh đường tròn đơn vị thành elip 2D cùng trục σ₁u₁, σ₂u₂.</li>
+            </ul>
+            <a class="btn btn-primary btn-sm" href="app.html#/tools/svd">Mở công cụ SVD &amp; A⁺</a>
+          </article>
+
+          <article class="card tool-card">
+            <span class="pill pill-cyan" style="align-self:flex-start;">Bài 10 · XĐD &amp; Chuẩn</span>
+            <h3>Ma trận đối xứng, Cholesky &amp; Chuẩn</h3>
+            <p style="font-size:0.92rem; color:var(--text-muted);">
+              Phân loại xác định dương/âm qua dạng toàn phương, định thức con chính, trụ Gauss và giá trị riêng; lập phân tích Cholesky A = LLᵀ và tính 5 chuẩn ma trận.
+            </p>
+            <ul>
+              <li>Hỗ trợ ma trận vuông 2×2 và 3×3 (tự tách phần đối xứng A_s).</li>
+              <li>Tính đủ ||A||₁, ||A||∞, ||A||₂, ||A||₂,₁ và chuẩn Frobenius ||A||_F.</li>
+              <li>Vẽ đường đồng mức xᵀAx = 1 kèm hai trục chính cho trường hợp 2×2.</li>
+            </ul>
+            <a class="btn btn-primary btn-sm" href="app.html#/tools/symmetric">Mở công cụ Đối xứng &amp; Chuẩn</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Roles & Access Experience (replaces commercial pricing cleanly) -->
+    <section id="vai-tro" class="section section-tint">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Minh bạch phạm vi &amp; quyền truy cập</span>
+          <h2>Ba chế độ trải nghiệm miễn phí trên trình duyệt</h2>
+          <p>Không yêu cầu trả phí hay đăng ký tài khoản thật. Mọi dữ liệu học tập trong chế độ Demo được lưu cục bộ tại trình duyệt của bạn.</p>
+        </div>
+
+        <div class="roles-grid">
+          <article class="card role-card">
+            <span class="role-header-tag">Khách tham quan</span>
+            <h3>Xem nhanh không lưu vết</h3>
+            <p style="font-size:0.91rem; color:var(--text-muted); margin:0;">
+              Phù hợp khi bạn chỉ muốn tra cứu nhanh một công thức, xem ví dụ hoặc thử chạy công cụ trên máy dùng chung.
+            </p>
+            <ul class="role-checklist">
+              <li><span class="chk-yes">✓</span> Đọc toàn bộ 13 bài học &amp; ví dụ</li>
+              <li><span class="chk-yes">✓</span> Dùng đầy đủ 3 công cụ tính toán</li>
+              <li><span class="chk-yes">✓</span> Làm bài tập và xem lời giải chi tiết</li>
+              <li><span class="chk-no">✕</span> Không ghi lưu tiến độ vào trình duyệt</li>
+            </ul>
+            <button type="button" class="btn btn-secondary" data-select-role="guest">Chọn chế độ Khách</button>
+          </article>
+
+          <article class="card role-card featured">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <span class="role-header-tag">Sinh viên tự học</span>
+              <span class="pill pill-primary">Khuyên dùng · Demo</span>
+            </div>
+            <h3>Học theo lộ trình &amp; lưu tiến độ</h3>
+            <p style="font-size:0.91rem; color:var(--text-muted); margin:0;">
+              Chế độ mặc định cho sinh viên ôn tập môn Đại số tuyến tính, tự theo dõi tiến độ từng chương và điểm luyện tập.
+            </p>
+            <ul class="role-checklist">
+              <li><span class="chk-yes">✓</span> Đánh dấu Chưa học / Đang học / Hoàn thành</li>
+              <li><span class="chk-yes">✓</span> Nút “Tiếp tục học” nhớ đúng bài đang dở</li>
+              <li><span class="chk-yes">✓</span> Lưu lịch sử câu trả lời đúng bằng localStorage</li>
+              <li><span class="chk-yes">✓</span> Miễn phí 100%, không cần mật khẩu hay máy chủ</li>
+            </ul>
+            <button type="button" class="btn btn-primary" data-select-role="student">Vào học chế độ Sinh viên</button>
+          </article>
+
+          <article class="card role-card">
+            <span class="role-header-tag">Giảng viên</span>
+            <h3>Xem trước &amp; đối chiếu bài giảng</h3>
+            <p style="font-size:0.91rem; color:var(--text-muted); margin:0;">
+              Hỗ trợ chiếu trực tiếp ví dụ trên lớp và rà soát nhanh các điểm ghi chú cần kiểm tra trong bộ slide gốc.
+            </p>
+            <ul class="role-checklist">
+              <li><span class="chk-yes">✓</span> Nổi bật mục “Lưu ý đối chiếu tài liệu” trong bài</li>
+              <li><span class="chk-yes">✓</span> Nạp nhanh ví dụ chuẩn từ PDF lên công cụ trình chiếu</li>
+              <li><span class="chk-yes">✓</span> Ghi nhận danh sách góp ý cục bộ trên trình duyệt</li>
+              <li><span class="chk-no">✕</span> Chưa có hệ quản trị lớp / đồng bộ máy chủ</li>
+            </ul>
+            <button type="button" class="btn btn-secondary" data-select-role="instructor">Mở chế độ Giảng viên</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feedback & Continue Learning Section -->
+    <section id="gop-y" class="section section-white">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Cải thiện nội dung học phần</span>
+          <h2>Gửi góp ý công thức hoặc đề xuất ví dụ mới</h2>
+          <p>Phát hiện điểm cần giảng viên đối chiếu hoặc muốn bổ sung thêm bài tập? Ghi chú của bạn sẽ được lưu tạm trên trình duyệt này (bản demo tĩnh, chưa gửi về máy chủ).</p>
+        </div>
+
+        <div class="feedback-grid">
+          <div class="card">
+            <h3 style="margin-bottom: 0.9rem;">Biểu mẫu góp ý (Lưu cục bộ demo)</h3>
+            <form id="feedback-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="fb-name">Tên hoặc biệt danh</label>
+                  <input id="fb-name" class="input" type="text" placeholder="Ví dụ: Minh — K65 CNTT" required>
+                </div>
+                <div class="form-field">
+                  <label for="fb-topic">Chủ đề góp ý</label>
+                  <select id="fb-topic" class="select">
+                    <option value="Đối chiếu công thức / tài liệu">Đối chiếu công thức / tài liệu</option>
+                    <option value="Đề xuất thêm ví dụ / bài tập">Đề xuất thêm ví dụ / bài tập</option>
+                    <option value="Phản hồi công cụ tính toán">Phản hồi công cụ tính toán</option>
+                    <option value="Góp ý giao diện &amp; trải nghiệm">Góp ý giao diện &amp; trải nghiệm</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fb-message">Nội dung chi tiết</label>
+                <textarea id="fb-message" class="textarea" rows="4" placeholder="Nêu rõ bài số mấy, công thức hoặc tình huống bạn muốn góp ý..." required></textarea>
+              </div>
+
+              <div id="fb-status" role="status" aria-live="polite" style="margin-bottom:0.8rem;"></div>
+
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+                <span style="font-size:0.82rem; color:var(--text-muted);">
+                  Lưu bằng <span class="math-mono">localStorage</span> trên trình duyệt hiện tại; không thu thập mật khẩu hay gửi ra ngoài.
+                </span>
+                <button type="submit" class="btn btn-primary">Lưu góp ý demo</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Sẵn sàng tiếp tục học?</h3>
+            <p style="font-size:0.92rem; color:var(--text-muted);">
+              Chuyển sang không gian học tập chuyên biệt có thanh điều hướng theo chương, tìm kiếm bài học, 3 công cụ tương tác và bộ bài tập tự kiểm tra.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.25rem;">
+              <a id="btn-landing-continue" class="btn btn-primary" href="app.html#/lesson/9">Tiếp tục học Bài 9 →</a>
+              <a class="btn btn-secondary" href="app.html#/practice">Vào trang Bài tập</a>
+            </div>
+
+            <h4 style="font-size:0.9rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); margin-bottom:0.4rem;">
+              Góp ý đã lưu trên trình duyệt này
+            </h4>
+            <div id="saved-notes-list" class="saved-notes-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>MathHelp — Website học Đại số tuyến tính</h3>
+          <p>
+            Sản phẩm giáo dục web tĩnh giúp sinh viên nắm vững tư duy hình học, hệ phương trình, phép chiếu, bình phương tối thiểu, ma trận đối xứng/xác định dương, chuẩn, SVD và giả nghịch đảo Moore–Penrose.
+          </p>
+        </div>
+
+        <div>
+          <h3>Điều hướng nhanh</h3>
+          <ul class="footer-links">
+            <li><a href="app.html#/overview">Tổng quan &amp; Tiến độ</a></li>
+            <li><a href="app.html#/lesson/9">Bài 9: Phép chiếu &amp; Bình phương tối thiểu</a></li>
+            <li><a href="app.html#/lesson/10">Bài 10: Đối xứng, XĐD &amp; Chuẩn</a></li>
+            <li><a href="app.html#/lesson/11">Bài 11: Đồng dạng &amp; SVD</a></li>
+            <li><a href="app.html#/lesson/13">Bài 13: Chéo hóa &amp; Giả nghịch đảo A⁺</a></li>
+            <li><a href="app.html#/practice">Ngân hàng bài tập</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Nguồn tài liệu &amp; Minh bạch</h3>
+          <p>
+            Nội dung bài giảng và ví dụ được tổng hợp, chuẩn hóa từ bộ 13 tài liệu Đại số tuyến tính (Bài 1–13, trong đó Bài 9, 10, 11, 13 biên soạn Vũ Nam Phong) do người dùng cung cấp. Các điểm có khả năng nhầm in ấn trong slide gốc đều được đánh dấu để giảng viên kiểm tra.
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>MathHelp · Ứng dụng học tập web tĩnh (không backend)</span>
+        <span>Tiến độ &amp; ghi chú lưu cục bộ bằng localStorage trên trình duyệt của bạn.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Demo Role Switcher Modal -->
+  <div id="role-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="role-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="pill pill-amber" style="margin-bottom:0.4rem;">Chế độ Demo cục bộ · Không đăng nhập thật</span>
+          <h2 id="role-modal-title" style="font-size:1.3rem; margin:0;">Chọn vai trò trải nghiệm</h2>
+        </div>
+        <button type="button" id="btn-close-role-modal" class="modal-close" aria-label="Đóng hộp thoại">×</button>
+      </div>
+      <p style="font-size:0.91rem; color:var(--text-muted); margin-bottom:0.5rem;">
+        Website chưa kết nối máy chủ nên không yêu cầu mật khẩu hay tài khoản. Chọn một vai trò bên dưới để trải nghiệm ngay:
+      </p>
+      <div class="role-modal-options">
+        <button type="button" class="role-option-btn" data-modal-role="student">
+          <strong>Sinh viên (Demo cục bộ)</strong>
+          <span>Tự động lưu tiến độ học từng bài, kết quả bài tập và bài học gần nhất vào localStorage.</span>
+        </button>
+        <button type="button" class="role-option-btn" data-modal-role="guest">
+          <strong>Khách tham quan</strong>
+          <span>Xem toàn bộ bài giảng, công cụ và làm thử bài tập mà không ghi lưu tiến độ trên trình duyệt.</span>
+        </button>
+        <button type="button" class="role-option-btn" data-modal-role="instructor">
+          <strong>Giảng viên (Xem trước)</strong>
+          <span>Ưu tiên hiển thị các thẻ “Lưu ý đối chiếu tài liệu” và nút nạp ví dụ chuẩn lên công cụ trình chiếu.</span>
+        </button>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" id="btn-close-role-modal-2" class="btn btn-secondary btn-sm">Đóng</button>
+        <a class="btn btn-primary btn-sm" href="app.html#/overview">Vào khu vực học tập →</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/math-render.js"></script>
+  <script src="js/math-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/data-lessons.js"></script>
+  <script src="js/data-quizzes.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>

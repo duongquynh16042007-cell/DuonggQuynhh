@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathHelp — Không gian học Đại số tuyến tính</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="app-body">
+  <a class="skip-link" href="#app-content">Chuyển đến nội dung chính</a>
+
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="sidebar" aria-label="Điều hướng học tập">
+      <div class="sidebar-head">
+        <a class="sidebar-brand" href="index.html">
+          <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="#132c4f" stroke="#22d3ee" stroke-width="1.6"/>
+            <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <span>MathHelp</span>
+        </a>
+        <button type="button" id="btn-sidebar-close" class="sidebar-close" aria-label="Đóng thanh bên">Đóng</button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <p class="side-group-title">Không gian chính</p>
+        <ul class="side-nav">
+          <li><a class="side-link" data-route="#/overview" href="#/overview">Tổng quan &amp; Tiến độ</a></li>
+          <li><a class="side-link" data-route="#/practice" href="#/practice">Bài tập &amp; Tự kiểm tra <span class="core-star">16</span></a></li>
+        </ul>
+
+        <p class="side-group-title">Công cụ tương tác</p>
+        <ul class="side-nav">
+          <li><a class="side-link" data-route="#/tools/projection" href="#/tools/projection">Phép chiếu &amp; Bình phương TT</a></li>
+          <li><a class="side-link" data-route="#/tools/svd" href="#/tools/svd">SVD &amp; Giả nghịch đảo A⁺</a></li>
+          <li><a class="side-link" data-route="#/tools/symmetric" href="#/tools/symmetric">Đối xứng, Cholesky &amp; Chuẩn</a></li>
+        </ul>
+
+        <p class="side-group-title">Trọng tâm (Bài 9, 10, 11, 13)</p>
+        <ul id="side-core-lessons" class="side-nav"></ul>
+
+        <p class="side-group-title">Nền tảng (Bài 1–8, 12)</p>
+        <ul id="side-foundation-lessons" class="side-nav"></ul>
+      </div>
+
+      <div class="sidebar-foot">
+        <div class="user-mini">
+          <strong id="side-role-name">Sinh viên (Demo cục bộ)</strong>
+          <span id="side-progress-mini">0 / 13 bài hoàn thành</span>
+        </div>
+        <button type="button" id="btn-app-role-modal" class="btn btn-ghost-dark btn-sm">Đổi vai trò</button>
+      </div>
+    </aside>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- Main Workspace Column -->
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-menu-open" class="menu-btn" aria-expanded="false" aria-controls="app-sidebar">
+            ☰ Danh mục
+          </button>
+          <div id="app-breadcrumb" class="breadcrumb">MathHelp / <strong>Tổng quan</strong></div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search-box">
+            <label class="sr-only" for="global-search">Tìm bài học theo tên hoặc từ khóa</label>
+            <input id="global-search" class="input" type="search" placeholder="Tìm bài học, SVD, Cholesky..." autocomplete="off">
+          </div>
+          <span id="sync-status-pill" class="pill pill-emerald">Lưu cục bộ</span>
+          <a class="btn btn-secondary btn-sm" href="index.html">Trang chủ</a>
+        </div>
+      </header>
+
+      <main id="app-content" class="app-content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Demo Role Switcher Modal -->
+  <div id="app-role-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="app-role-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="pill pill-amber" style="margin-bottom:0.35rem;">Chế độ Demo cục bộ · Không đăng nhập thật</span>
+          <h2 id="app-role-title" style="font-size:1.25rem; margin:0;">Chuyển chế độ trải nghiệm</h2>
+        </div>
+        <button type="button" id="btn-app-role-close" class="modal-close" aria-label="Đóng hộp thoại">×</button>
+      </div>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        Dữ liệu tiến độ chỉ lưu tại <span class="math-mono">localStorage</span> của trình duyệt hiện tại, không gửi đi hay yêu cầu mật khẩu.
+      </p>
+      <div style="display:grid; gap:0.65rem; margin:1rem 0;">
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start; text-align:left;" data-app-role="student">
+          <strong>Sinh viên (Demo cục bộ)</strong> — Lưu tiến độ bài học &amp; điểm luyện tập
+        </button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start; text-align:left;" data-app-role="guest">
+          <strong>Khách tham quan</strong> — Học thử không ghi lưu dữ liệu trên trình duyệt
+        </button>
+        <button type="button" class="btn btn-secondary" style="justify-content:flex-start; text-align:left;" data-app-role="instructor">
+          <strong>Giảng viên (Xem trước)</strong> — Nổi bật ghi chú đối chiếu tài liệu trên đầu bài
+        </button>
+      </div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button type="button" id="btn-app-role-close-2" class="btn btn-primary btn-sm">Xong</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/math-render.js"></script>
+  <script src="js/math-engine.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/data-lessons.js"></script>
+  <script src="js/data-quizzes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
