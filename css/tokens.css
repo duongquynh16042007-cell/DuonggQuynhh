@@ -1,70 +1,346 @@
 /* ==========================================================================
-   MathHelp — Design Tokens, Base Styles & Mathematical Typography
+   MathHelp — Design Tokens (Algo Lab Tactile Editorial Paper & Coral System)
+   Warm Architectural Alabaster + Hairline Borders + Charcoal Ink + Coral Accent
    ========================================================================== */
 
 :root {
-  /* Brand & Surface Palette — Observatory Navy + Academic Alabaster */
-  --navy-950: #071222;
-  --navy-900: #0c1d36;
-  --navy-800: #132c4f;
-  --navy-700: #1d3f6e;
+  /* Core Surfaces — Warm Architectural Paper (Algo Lab Light) */
+  --page: #f7f4ee;
+  --paper: #f7f4ee;
+  --paper-raised: #f9f7f2;
+  --paper-sunk: #e9e3da;
+  --paper-sunk-strong: #e1dbd2;
+  --stage: #f9f7f2;
+  --grid-line: #d2cabd;
 
-  --bg: #f4f7fb;
-  --bg-tint: #ebf1f8;
-  --surface: #ffffff;
-  --surface-soft: #f8fafd;
-  --border: #d9e2ef;
-  --border-strong: #bcc9dc;
+  /* Semantic Surface Aliases */
+  --bg: var(--page);
+  --bg-tint: var(--paper-sunk);
+  --surface: var(--paper-raised);
+  --surface-soft: var(--paper);
+  --surface-glass: rgba(247, 244, 238, 0.9);
+  --border: #dfdbd2;
+  --border-soft: #e7e3db;
+  --border-strong: #cfc9bf;
+  --hover-tint: rgba(43, 44, 48, 0.055);
+  --veil: rgba(233, 227, 218, 0.68);
 
-  /* Typography colors */
-  --text: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #52627a;
-  --text-on-dark: #f1f5f9;
-  --text-on-dark-muted: #b6c6dd;
+  /* Ink Hierarchy */
+  --ink: #2a2b2f;
+  --ink-2: #434247;
+  --ink-3: #77746f;
+  --ink-4: #a5a19a;
 
-  /* Semantic Accents */
-  --primary: #1d4ed8;
-  --primary-hover: #1e40af;
-  --primary-soft: #eff6ff;
-  --primary-border: #bfdbfe;
+  --text: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--ink-3);
+  --text-on-dark: #f2f0eb;
+  --text-on-dark-muted: #b8b5ae;
 
-  --cyan: #0891b2;
-  --cyan-bright: #22d3ee;
-  --cyan-soft: #ecfeff;
-  --cyan-border: #a5f3fc;
+  /* Signature Coral Accent Scale (Default — Algo Lab) */
+  --coral: #e2705a;
+  --coral-deep: #d6624b;
+  --coral-300: #f3bcae;
+  --coral-200: #f7cec0;
+  --coral-100: #fae0d6;
+  --coral-50: #fcece5;
+  --coral-ink: #7c2717;
 
-  --emerald: #047857;
-  --emerald-soft: #ecfdf5;
-  --emerald-border: #a7f3d0;
+  --primary: var(--coral);
+  --primary-hover: var(--coral-deep);
+  --primary-soft: var(--coral-100);
+  --primary-border: var(--coral-200);
+  --primary-glow: rgba(212, 95, 72, 0.32);
+  --grad-primary: linear-gradient(180deg, #e77964 0%, #dc6852 100%);
 
-  --rose: #be123c;
-  --rose-soft: #fff1f2;
-  --rose-border: #fecdd3;
+  /* Code / Formula Dark Block (Always Charcoal) */
+  --code-bg: #2d2e32;
+  --code-fg: #e9e6e0;
+  --code-gutter: #7c7e87;
+  --code-kw: #f08a6d;
+  --code-type: #93cfc6;
+  --code-str: #e6c477;
 
-  --amber: #b45309;
-  --amber-bright: #f59e0b;
-  --amber-soft: #fffbeb;
-  --amber-border: #fde68a;
+  /* Isometric Diagram Colors */
+  --iso-top: #fbf9f5;
+  --iso-left: #ede8df;
+  --iso-blush: #f7cec0;
 
-  --violet: #6d28d9;
-  --violet-soft: #f5f3ff;
-  --violet-border: #ddd6fe;
+  /* Semantic Supporting Accents (Harmonized with Warm Paper) */
+  --cyan: #0f766e;
+  --cyan-bright: #e2705a;
+  --cyan-soft: #e6f4f1;
+  --cyan-border: #b6dfd8;
 
-  /* Layout & Elevation */
+  --emerald: #166534;
+  --emerald-soft: #e7f4ea;
+  --emerald-border: #b7dec1;
+
+  --rose: #b91c1c;
+  --rose-soft: #fce8e6;
+  --rose-border: #f5bfb9;
+
+  --amber: #9a4a12;
+  --amber-bright: #e2705a;
+  --amber-soft: #fdf0e2;
+  --amber-border: #f3d2b0;
+
+  --violet: #5b3a8f;
+  --violet-soft: #f0ebf8;
+  --violet-border: #d5c7eb;
+
+  /* Navy legacy aliases mapped cleanly to warm charcoal */
+  --navy-950: #1f2024;
+  --navy-900: #2a2b2f;
+  --navy-800: #35363c;
+  --navy-700: #43444b;
+
+  /* Tactile Radii & Warm Umber Shadows (Exact Algo Lab Feel) */
+  --r-card: 14px;
+  --r-ctl: 8px;
+  --r-chip: 7px;
   --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 22px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow: 0 4px 18px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 16px 40px rgba(7, 18, 34, 0.14);
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 16px;
 
-  /* Fonts (Zero external CDN dependencies, crisp Vietnamese diacritics) */
-  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
+  --shadow-ctl: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 1px 2px rgba(74, 58, 40, 0.05);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 1px 2px rgba(74, 58, 40, 0.04), 0 6px 14px -8px rgba(74, 58, 40, 0.14);
+  --shadow-coral: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 1px 2px rgba(160, 60, 40, 0.28), 0 4px 10px -4px rgba(212, 95, 72, 0.45);
+  --shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 2px 4px rgba(74, 58, 40, 0.06), 0 30px 60px -22px rgba(74, 58, 40, 0.45);
+
+  --shadow-sm: var(--shadow-ctl);
+  --shadow: var(--shadow-card);
+  --shadow-lg: var(--shadow-pop);
+  --shadow-glow: var(--shadow-coral);
+
+  /* Fonts — Geometric Editorial Sans + JetBrains Mono */
+  --font-sans: "Inter Variable", "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --font-display: "Inter Variable", "Inter", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "Cascadia Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+  --reading-max: 1240px;
+}
+
+/* Optional Alternate Accents from Website Settings */
+[data-accent="blue"] {
+  --coral: #2563eb;
+  --coral-deep: #1d4ed8;
+  --coral-300: #93c5fd;
+  --coral-200: #bfdbfe;
+  --coral-100: #dbeafe;
+  --coral-50: #eff6ff;
+  --coral-ink: #1e3a8a;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #dbeafe;
+  --primary-border: #bfdbfe;
+  --primary-glow: rgba(37, 99, 235, 0.3);
+  --grad-primary: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+  --shadow-coral: 0 1px 0 rgba(255,255,255,0.22) inset, 0 1px 2px rgba(30,58,138,0.28), 0 4px 10px -4px rgba(37,99,235,0.42);
+}
+
+[data-accent="cyan"] {
+  --coral: #0e7490;
+  --coral-deep: #155e75;
+  --coral-300: #67e8f9;
+  --coral-200: #a5f3fc;
+  --coral-100: #cffafe;
+  --coral-50: #ecfeff;
+  --coral-ink: #164e63;
+  --primary: #0e7490;
+  --primary-hover: #155e75;
+  --primary-soft: #cffafe;
+  --primary-border: #a5f3fc;
+  --primary-glow: rgba(14, 116, 144, 0.3);
+  --grad-primary: linear-gradient(180deg, #0891b2 0%, #0e7490 100%);
+  --shadow-coral: 0 1px 0 rgba(255,255,255,0.22) inset, 0 1px 2px rgba(22,78,99,0.28), 0 4px 10px -4px rgba(8,145,178,0.42);
+}
+
+[data-accent="violet"] {
+  --coral: #6d28d9;
+  --coral-deep: #5b21b6;
+  --coral-300: #c4b5fd;
+  --coral-200: #ddd6fe;
+  --coral-100: #ede9fe;
+  --coral-50: #f5f3ff;
+  --coral-ink: #4c1d95;
+  --primary: #6d28d9;
+  --primary-hover: #5b21b6;
+  --primary-soft: #ede9fe;
+  --primary-border: #ddd6fe;
+  --primary-glow: rgba(109, 40, 217, 0.3);
+  --grad-primary: linear-gradient(180deg, #7c3aed 0%, #6d28d9 100%);
+  --shadow-coral: 0 1px 0 rgba(255,255,255,0.22) inset, 0 1px 2px rgba(76,29,149,0.28), 0 4px 10px -4px rgba(109,40,217,0.42);
+}
+
+[data-accent="emerald"] {
+  --coral: #059669;
+  --coral-deep: #047857;
+  --coral-300: #6ee7b7;
+  --coral-200: #a7f3d0;
+  --coral-100: #d1fae5;
+  --coral-50: #ecfdf5;
+  --coral-ink: #064e3b;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-soft: #d1fae5;
+  --primary-border: #a7f3d0;
+  --primary-glow: rgba(5, 150, 105, 0.3);
+  --grad-primary: linear-gradient(180deg, #10b981 0%, #059669 100%);
+  --shadow-coral: 0 1px 0 rgba(255,255,255,0.22) inset, 0 1px 2px rgba(6,78,59,0.28), 0 4px 10px -4px rgba(5,150,105,0.42);
+}
+
+/* ==========================================================================
+   Dark Theme (Exact Algo Lab Obsidian Charcoal + Warm Coral)
+   ========================================================================== */
+[data-theme="dark"] {
+  --page: #0b0c0e;
+  --paper: #141518;
+  --paper-raised: #1a1b1f;
+  --paper-sunk: #24262b;
+  --paper-sunk-strong: #2d3036;
+  --stage: #0f1012;
+  --grid-line: #212327;
+
+  --bg: var(--page);
+  --bg-tint: var(--paper-sunk);
+  --surface: var(--paper);
+  --surface-soft: var(--paper-raised);
+  --surface-glass: rgba(11, 12, 14, 0.88);
+  --border: #26282d;
+  --border-soft: #1f2125;
+  --border-strong: #383b42;
+  --hover-tint: rgba(255, 255, 255, 0.055);
+  --veil: rgba(11, 12, 14, 0.72);
+
+  --ink: #f2f0eb;
+  --ink-2: #c8c5bf;
+  --ink-3: #908d87;
+  --ink-4: #66645f;
+  --text: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--ink-3);
+
+  --coral: #e8694e;
+  --coral-deep: #f07a5f;
+  --coral-300: #b2523d;
+  --coral-200: #6f3326;
+  --coral-100: #4c2219;
+  --coral-50: #271612;
+  --coral-ink: #f6ab98;
+
+  --primary: var(--coral);
+  --primary-hover: var(--coral-deep);
+  --primary-soft: var(--coral-100);
+  --primary-border: var(--coral-200);
+  --primary-glow: rgba(232, 105, 78, 0.32);
+  --grad-primary: linear-gradient(180deg, #ee755b 0%, #df6247 100%);
+
+  --code-bg: #101114;
+
+  --cyan: #5eead4;
+  --cyan-soft: rgba(45, 212, 191, 0.14);
+  --cyan-border: rgba(45, 212, 191, 0.3);
+
+  --emerald: #4ade80;
+  --emerald-soft: rgba(34, 197, 94, 0.14);
+  --emerald-border: rgba(74, 222, 128, 0.3);
+
+  --rose: #fb7185;
+  --rose-soft: rgba(244, 63, 94, 0.15);
+  --rose-border: rgba(251, 113, 133, 0.32);
+
+  --amber: #fbbf24;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --amber-border: rgba(251, 191, 36, 0.3);
+
+  --violet: #c4b5fd;
+  --violet-soft: rgba(167, 139, 250, 0.15);
+  --violet-border: rgba(196, 181, 253, 0.32);
+
+  --shadow-ctl: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 2px 6px rgba(0, 0, 0, 0.32), 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 56px rgba(0, 0, 0, 0.72);
+}
+
+[data-theme="dark"][data-accent="blue"] {
+  --coral: #60a5fa;
+  --coral-deep: #3b82f6;
+  --coral-100: #172a4a;
+  --coral-200: #244577;
+  --coral-50: #111d33;
+  --coral-ink: #bfdbfe;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: #172a4a;
+  --primary-border: #244577;
+  --grad-primary: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+}
+
+[data-theme="dark"][data-accent="cyan"] {
+  --coral: #22d3ee;
+  --coral-deep: #06b6d4;
+  --coral-100: #11323c;
+  --coral-200: #1c4e5c;
+  --coral-50: #0c2229;
+  --coral-ink: #a5f3fc;
+  --primary: #0891b2;
+  --primary-hover: #0e7490;
+  --primary-soft: #11323c;
+  --primary-border: #1c4e5c;
+  --grad-primary: linear-gradient(180deg, #06b6d4 0%, #0891b2 100%);
+}
+
+[data-theme="dark"][data-accent="violet"] {
+  --coral: #a78bfa;
+  --coral-deep: #8b5cf6;
+  --coral-100: #291c4a;
+  --coral-200: #422e73;
+  --coral-50: #1b1331;
+  --coral-ink: #ddd6fe;
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --primary-soft: #291c4a;
+  --primary-border: #422e73;
+  --grad-primary: linear-gradient(180deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+[data-theme="dark"][data-accent="emerald"] {
+  --coral: #34d399;
+  --coral-deep: #10b981;
+  --coral-100: #12362a;
+  --coral-200: #1c5543;
+  --coral-50: #0c241c;
+  --coral-ink: #a7f3d0;
+  --primary: #059669;
+  --primary-hover: #047857;
+  --primary-soft: #12362a;
+  --primary-border: #1c5543;
+  --grad-primary: linear-gradient(180deg, #10b981 0%, #059669 100%);
+}
+
+/* Font Scale & Reading Width Settings */
+html {
+  scroll-behavior: smooth;
+  font-size: 15px;
+  font-feature-settings: "cv11", "ss03", "calt";
+}
+
+html[data-font-scale="sm"] {
+  font-size: 14px;
+}
+
+html[data-font-scale="lg"] {
+  font-size: 16.5px;
+}
+
+html[data-reading-width="compact"] {
+  --reading-max: 1020px;
+}
+
+html[data-reading-width="wide"] {
+  --reading-max: 1400px;
 }
 
 *, *::before, *::after {
@@ -75,19 +351,32 @@
   display: none !important;
 }
 
-html {
-  scroll-behavior: smooth;
-  font-size: 16px;
-}
-
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.62;
+  background: var(--page);
+  color: var(--ink);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+/* Tactile Architectural Paper-Grain Overlay (Algo Lab Signature) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.32;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.14'/%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] body::after {
+  opacity: 0.16;
+  mix-blend-mode: soft-light;
 }
 
 a {
@@ -104,7 +393,7 @@ img, svg, canvas {
 }
 
 :focus-visible {
-  outline: 3px solid #2563eb;
+  outline: 2.5px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -137,37 +426,170 @@ img, svg, canvas {
 }
 
 .container {
-  width: min(1200px, 100% - 2rem);
+  width: min(1240px, 100% - 2rem);
   margin-inline: auto;
 }
 
 h1, h2, h3, h4 {
   margin-top: 0;
   font-family: var(--font-display);
-  line-height: 1.24;
-  letter-spacing: -0.02em;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
+  color: var(--ink);
 }
 
 p {
   margin-top: 0;
 }
 
-/* Buttons */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Algo Lab Wordmark Style: Math [Help] */
+.al-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.al-wordmark mark {
+  background: var(--coral-100);
+  color: var(--coral-ink);
+  padding: 0.08rem 0.42rem;
+  border-radius: 7px;
+  border: 1px solid var(--coral-200);
+  font-weight: 800;
+}
+
+/* Reusable Radial-Vignetted Isometric Grid Background */
+.iso-grid-bg {
+  position: relative;
+  background-color: var(--stage);
+  background-image:
+    radial-gradient(ellipse 72% 72% at 50% 50%, transparent 45%, var(--stage) 100%),
+    linear-gradient(30deg, transparent 48.5%, var(--grid-line) 49.4%, var(--grid-line) 50.6%, transparent 51.5%),
+    linear-gradient(150deg, transparent 48.5%, var(--grid-line) 49.4%, var(--grid-line) 50.6%, transparent 51.5%);
+  background-size: 100% 100%, 44px 25.4px, 44px 25.4px;
+}
+
+/* ==========================================================================
+   Algo Lab Animations & Micro-Interactions
+   ========================================================================== */
+@keyframes mhFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes alFreshIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes alStepFromRight {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes alStepFromLeft {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes alTickUp {
+  from { opacity: 0.4; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes alSpotPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--coral-100); }
+  50% { box-shadow: 0 0 0 6px var(--coral-100); }
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.48s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.48s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.delay-1 { transition-delay: 0.06s; }
+.delay-2 { transition-delay: 0.12s; }
+.delay-3 { transition-delay: 0.18s; }
+.delay-4 { transition-delay: 0.24s; }
+
+.step-anim-next {
+  animation: alStepFromRight 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.step-anim-prev {
+  animation: alStepFromLeft 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tick-up {
+  animation: alTickUp 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Tactile 3D Hover Tilt Card (Subtle Architectural Depth) */
+.tilt-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.2s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tilt-3d::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(226, 112, 90, 0.09),
+    transparent 65%
+  );
+  transition: opacity 0.22s ease;
+}
+
+.tilt-3d:hover::after {
+  opacity: 1;
+}
+
+.no-tilt .tilt-3d:hover {
+  transform: translateY(-2px) !important;
+}
+
+.no-tilt .tilt-3d::after {
+  display: none;
+}
+
+/* ==========================================================================
+   Buttons (Tactile Control System)
+   ========================================================================== */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.48rem;
+  gap: 0.45rem;
   font: inherit;
-  font-size: 0.94rem;
-  font-weight: 600;
-  padding: 0.65rem 1.2rem;
-  border-radius: var(--radius-sm);
+  font-size: 0.93rem;
+  font-weight: 650;
+  padding: 0.58rem 1.08rem;
+  border-radius: var(--r-ctl);
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
 }
 
 .btn:hover {
@@ -178,60 +600,56 @@ p {
   transform: translateY(1px);
 }
 
-.btn-primary {
-  background: var(--primary);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(29, 78, 216, 0.25);
-}
-
-.btn-primary:hover {
-  background: var(--primary-hover);
-}
-
+.btn-primary,
 .btn-accent {
-  background: var(--cyan-bright);
-  color: var(--navy-950);
-  font-weight: 700;
-  box-shadow: 0 4px 16px rgba(34, 211, 238, 0.3);
+  background: var(--grad-primary);
+  color: #ffffff;
+  border-color: var(--coral-deep);
+  box-shadow: var(--shadow-coral);
 }
 
+.btn-primary:hover,
 .btn-accent:hover {
-  background: #67e8f9;
+  background: var(--coral-deep);
+  filter: brightness(1.03);
 }
 
 .btn-ghost-dark {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.22);
+  background: var(--paper-raised);
+  color: var(--ink);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-ctl);
 }
 
 .btn-ghost-dark:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.38);
+  background: var(--paper-sunk);
+  border-color: var(--ink-3);
 }
 
 .btn-secondary {
-  background: var(--surface);
-  color: var(--text);
+  background: var(--paper-raised);
+  color: var(--ink);
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-ctl);
 }
 
 .btn-secondary:hover {
-  background: var(--bg-tint);
-  border-color: #94a3b8;
+  background: var(--paper-sunk);
+  border-color: var(--ink-3);
 }
 
 .btn-success {
   background: var(--emerald);
-  color: #fff;
+  color: #ffffff;
+  box-shadow: var(--shadow-ctl);
 }
 
 .btn-success:hover {
-  background: #065f46;
+  filter: brightness(1.06);
 }
 
 .btn-danger-outline {
-  background: var(--surface);
+  background: var(--paper-raised);
   color: var(--rose);
   border-color: var(--rose-border);
 }
@@ -242,37 +660,118 @@ p {
 
 .btn-sm {
   font-size: 0.85rem;
-  padding: 0.44rem 0.82rem;
-  border-radius: 8px;
+  padding: 0.42rem 0.82rem;
+  border-radius: var(--r-ctl);
 }
 
 .btn-lg {
-  font-size: 1rem;
-  padding: 0.8rem 1.45rem;
-  border-radius: 12px;
+  font-size: 0.98rem;
+  padding: 0.72rem 1.35rem;
+  border-radius: 10px;
 }
 
-/* Badges & Pills */
+/* Tactile Square Icon Control (40x40 Algo Lab Style) */
+.icon-circle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--border);
+  background: var(--paper-raised);
+  color: var(--ink-2);
+  box-shadow: var(--shadow-ctl);
+  cursor: pointer;
+  font-size: 1rem;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.icon-circle-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--paper-sunk);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.icon-dark-tile {
+  background: var(--ink);
+  color: var(--page);
+  border-color: var(--ink);
+}
+
+.icon-dark-tile:hover {
+  background: var(--ink-2);
+  color: var(--page);
+}
+
+.user-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.24rem 0.7rem 0.24rem 0.26rem;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--coral-200);
+  background: var(--coral-100);
+  color: var(--coral-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  max-width: 185px;
+  box-shadow: var(--shadow-ctl);
+}
+
+.user-nav-pill:hover {
+  text-decoration: none;
+  border-color: var(--coral);
+}
+
+.mini-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.user-nav-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Pills & Tags (Algo Lab Uppercase Chips)
+   ========================================================================== */
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.78rem;
+  gap: 0.32rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 0.22rem 0.65rem;
-  border-radius: 999px;
-  line-height: 1.3;
+  padding: 0.22rem 0.58rem;
+  border-radius: var(--r-chip);
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
 }
 
 .pill-primary {
-  background: var(--primary-soft);
-  color: var(--primary);
-  border: 1px solid var(--primary-border);
+  background: var(--coral-100);
+  color: var(--coral-ink);
+  border: 1px solid var(--coral-200);
 }
 
 .pill-cyan {
   background: var(--cyan-soft);
-  color: #0e7490;
+  color: var(--cyan);
   border: 1px solid var(--cyan-border);
 }
 
@@ -301,31 +800,42 @@ p {
 }
 
 .pill-muted {
-  background: var(--bg-tint);
-  color: var(--text-muted);
+  background: var(--paper-sunk);
+  color: var(--ink-3);
   border: 1px solid var(--border);
 }
 
-/* Cards & Alerts */
+.pill-ink {
+  background: var(--ink);
+  color: var(--page);
+  border: 1px solid var(--ink);
+}
+
+/* ==========================================================================
+   Cards & Tactile Notice Callouts
+   ========================================================================== */
 .card {
-  background: var(--surface);
+  background: var(--paper-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 1.4rem;
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-card);
+  padding: 1.35rem;
 }
 
 .callout {
-  padding: 0.95rem 1.15rem;
-  border-radius: 12px;
+  padding: 0.88rem 1.05rem;
+  border-radius: 10px;
   border: 1px solid var(--border);
-  border-left-width: 4px;
-  font-size: 0.94rem;
-  margin: 0.9rem 0;
+  font-size: 0.92rem;
+  margin: 0.85rem 0;
+  line-height: 1.5;
 }
 
 .callout-title {
-  font-weight: 700;
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
   margin-bottom: 0.25rem;
   display: flex;
   align-items: center;
@@ -333,52 +843,69 @@ p {
 }
 
 .callout-info {
-  background: var(--primary-soft);
-  border-color: var(--primary-border);
-  border-left-color: var(--primary);
-  color: #1e3a8a;
+  background: var(--coral-50);
+  border-color: var(--coral-200);
+  color: var(--ink-2);
+}
+
+.callout-info .callout-title {
+  color: var(--coral-ink);
 }
 
 .callout-warn {
   background: var(--amber-soft);
   border-color: var(--amber-border);
-  border-left-color: var(--amber);
-  color: #78350f;
+  color: var(--ink-2);
+}
+
+.callout-warn .callout-title {
+  color: var(--amber);
 }
 
 .callout-ok {
   background: var(--emerald-soft);
   border-color: var(--emerald-border);
-  border-left-color: var(--emerald);
-  color: #064e3b;
+  color: var(--ink-2);
+}
+
+.callout-ok .callout-title {
+  color: var(--emerald);
 }
 
 .callout-err {
   background: var(--rose-soft);
   border-color: var(--rose-border);
-  border-left-color: var(--rose);
-  color: #881337;
+  color: var(--ink-2);
 }
 
-/* Form controls */
+.callout-err .callout-title {
+  color: var(--rose);
+}
+
+.hide-slide-notes .slide-note-callout {
+  display: none;
+}
+
+/* Form Controls */
 .input,
 .select,
 .textarea {
   font: inherit;
-  font-size: 0.94rem;
-  color: var(--text);
-  background: var(--surface);
+  font-size: 0.93rem;
+  color: var(--ink);
+  background: var(--paper-raised);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  padding: 0.6rem 0.85rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border-radius: var(--r-ctl);
+  padding: 0.56rem 0.82rem;
+  box-shadow: var(--shadow-ctl);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .input:focus,
 .select:focus,
 .textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px var(--coral-100);
   outline: none;
 }
 
@@ -390,20 +917,19 @@ p {
 /* ==========================================================================
    Mathematical Typography (Publication-grade HTML/CSS, zero raw LaTeX)
    ========================================================================== */
-
 .math-scroll {
   width: 100%;
   overflow-x: auto;
-  padding: 0.45rem 0.2rem;
+  padding: 0.35rem 0.15rem;
   -webkit-overflow-scrolling: touch;
 }
 
 .math-block {
-  background: var(--surface-soft);
+  background: var(--paper);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 0.95rem 1.15rem;
-  margin: 0.85rem 0;
+  border-radius: 10px;
+  padding: 0.85rem 1.05rem;
+  margin: 0.75rem 0;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -412,11 +938,11 @@ p {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.42rem;
   font-family: var(--font-math);
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   line-height: 1.5;
-  color: var(--text);
+  color: var(--ink);
 }
 
 .math-inline {
@@ -440,7 +966,7 @@ p {
   flex-direction: column;
   align-items: center;
   vertical-align: middle;
-  margin: 0 0.18rem;
+  margin: 0 0.16rem;
   font-size: 0.92em;
   line-height: 1.15;
 }
@@ -454,14 +980,13 @@ p {
   padding: 0.12rem 0.25rem 0;
 }
 
-/* Bracketed Matrix */
 .math-matrix-wrap {
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
   position: relative;
-  padding: 0.2rem 0.55rem;
-  margin: 0.15rem 0.15rem;
+  padding: 0.18rem 0.52rem;
+  margin: 0.12rem 0.12rem;
 }
 
 .math-matrix-wrap::before,
@@ -470,8 +995,8 @@ p {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 7px;
-  border: 1.8px solid currentColor;
+  width: 6.5px;
+  border: 1.7px solid currentColor;
 }
 
 .math-matrix-wrap::before {
@@ -495,44 +1020,45 @@ p {
 }
 
 .math-matrix-wrap.is-det::before {
-  border-left: 1.8px solid currentColor;
+  border-left: 1.7px solid currentColor;
 }
 
 .math-matrix-wrap.is-det::after {
-  border-right: 1.8px solid currentColor;
+  border-right: 1.7px solid currentColor;
 }
 
 .math-matrix {
   border-collapse: collapse;
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .math-matrix td {
-  padding: 0.16rem 0.45rem;
+  padding: 0.14rem 0.42rem;
   text-align: right;
   white-space: nowrap;
 }
 
 .math-matrix td.aug-sep {
-  border-left: 1.6px solid var(--text-muted);
-  padding-left: 0.65rem;
+  border-left: 1.5px solid var(--ink-3);
+  padding-left: 0.6rem;
 }
 
 .math-matrix td.pivot-cell {
-  color: var(--primary);
+  color: var(--coral-ink);
   font-weight: 700;
-  background: var(--primary-soft);
+  background: var(--coral-100);
   border-radius: 4px;
 }
 
 .math-sys {
   display: inline-flex;
   align-items: stretch;
-  gap: 0.45rem;
-  padding-left: 0.65rem;
-  border-left: 2.5px solid var(--text);
-  border-radius: 8px 0 0 8px;
+  gap: 0.4rem;
+  padding-left: 0.62rem;
+  border-left: 2.3px solid var(--ink);
+  border-radius: 7px 0 0 7px;
   flex-direction: column;
   font-family: var(--font-math);
   font-size: 1rem;
@@ -541,16 +1067,18 @@ p {
 
 .math-mono {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.88em;
 }
 
-/* Modal */
+/* ==========================================================================
+   Modal & Algo Lab Top-Center Dark Pill Toast
+   ========================================================================== */
 .modal-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1500;
-  background: rgba(7, 18, 34, 0.62);
-  backdrop-filter: blur(4px);
+  background: var(--veil);
+  backdrop-filter: blur(5px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -562,14 +1090,15 @@ p {
 }
 
 .modal-dialog {
-  width: min(560px, 100%);
-  max-height: 90vh;
+  width: min(580px, 100%);
+  max-height: 86vh;
   overflow-y: auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  padding: 1.5rem;
+  background: var(--paper-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-pop);
+  padding: 1.35rem;
+  animation: alFreshIn 0.2s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .modal-head {
@@ -577,28 +1106,102 @@ p {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.9rem;
 }
 
 .modal-close {
-  background: var(--bg-tint);
+  background: var(--paper-sunk);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  width: 34px;
-  height: 34px;
+  border-radius: var(--r-ctl);
+  width: 32px;
+  height: 32px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1.15rem;
-  color: var(--text);
+  font-size: 1.1rem;
+  color: var(--ink);
 }
 
 .modal-close:hover {
   background: var(--border);
 }
 
+/* Algo Lab Signature Dark Pill Toast */
+.mh-toast-stack {
+  position: fixed;
+  left: 50%;
+  top: 74px;
+  transform: translateX(-50%);
+  z-index: 2800;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: min(420px, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.mh-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 40px;
+  padding: 0 1rem 0 0.72rem;
+  border-radius: 21px;
+  background: #2a2b2f;
+  color: #f7f4ee;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.26);
+  font-size: 0.86rem;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.mh-toast.show {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.mh-toast-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  background: rgba(226, 112, 90, 0.26);
+  color: #f7cec0;
+}
+
+.mh-toast-success .mh-toast-icon {
+  background: rgba(74, 222, 128, 0.22);
+  color: #86efac;
+}
+
+.mh-toast-error .mh-toast-icon {
+  background: rgba(251, 113, 133, 0.24);
+  color: #fda4af;
+}
+
 /* Reduced Motion */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+.reduce-motion .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -607,5 +1210,10 @@ p {
   *, *::before, *::after {
     transition: none !important;
     animation: none !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

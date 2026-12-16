@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập — MathHelp Đại số tuyến tính</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/auth-settings.css">
+</head>
+<body class="auth-body" data-auth-page="login">
+  <div class="auth-shell">
+    <!-- Left 3D Visual Showcase Pane -->
+    <aside class="auth-visual-pane" aria-label="Không gian trực quan 3D MathHelp">
+      <img class="auth-bg-photo" src="assets/images/auth-3d-backdrop.jpg" alt="" aria-hidden="true">
+      <div class="auth-visual-scrim" aria-hidden="true"></div>
+      <canvas class="hero-ambient-canvas" data-ambient-particles aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+
+      <div class="auth-visual-top">
+        <a class="auth-brand-light" href="index.html">
+          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="#0c1d36" stroke="#22d3ee" stroke-width="1.5"/>
+            <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <span>MathHelp</span>
+        </a>
+      </div>
+
+      <div class="auth-visual-mid">
+        <div class="auth-3d-widget tilt-3d">
+          <canvas id="auth-3d-canvas" role="img" aria-label="Mô hình khối tinh thể vector 3D xoay tương tác"></canvas>
+          <div class="auth-3d-caption">
+            <span>✦ Mô hình không gian vector ℝ³</span>
+            <span>Kéo để xoay 360°</span>
+          </div>
+        </div>
+
+        <div class="auth-visual-copy">
+          <h2>Tiếp tục hành trình làm chủ Đại số tuyến tính</h2>
+          <p>Đăng nhập vào hồ sơ cục bộ để giữ nguyên tiến độ 13 bài giảng, điểm số 16 bài tập trọng tâm và các thiết lập giao diện 3D của riêng bạn.</p>
+        </div>
+      </div>
+
+      <div class="auth-visual-bottom">
+        <div class="auth-highlights">
+          <div class="auth-hl-tile">
+            <strong>13 Bài</strong>
+            <span>Bài giảng chuẩn hóa</span>
+          </div>
+          <div class="auth-hl-tile">
+            <strong>3D Live</strong>
+            <span>Mô hình xoay tương tác</span>
+          </div>
+          <div class="auth-hl-tile">
+            <strong>100% Free</strong>
+            <span>Lưu cục bộ trình duyệt</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Sign-In Form Pane -->
+    <main class="auth-form-pane">
+      <header class="auth-topbar">
+        <a class="btn btn-secondary btn-sm" href="index.html">← Về trang chủ</a>
+        <div class="auth-topbar-actions">
+          <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
+            <span class="theme-icon">☾</span>
+          </button>
+          <a class="icon-circle-btn" href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
+        </div>
+      </header>
+
+      <div class="auth-card-wrap">
+        <div class="auth-card">
+          <nav class="auth-tabs-nav" aria-label="Chuyển đổi trang tài khoản">
+            <a class="auth-tab-link active" href="login.html">Đăng nhập</a>
+            <a class="auth-tab-link" href="register.html">Đăng ký</a>
+            <a class="auth-tab-link" href="create-account.html">Tạo tài khoản</a>
+          </nav>
+
+          <span class="pill pill-cyan" style="margin-bottom:0.6rem;">Tài khoản cục bộ · localStorage</span>
+          <h1>Chào mừng trở lại</h1>
+          <p class="auth-subtitle">Nhập email hoặc tên đăng nhập bạn đã đăng ký trên trình duyệt này, hoặc dùng tài khoản Demo một chạm bên dưới.</p>
+
+          <div id="already-signed-in-box" hidden style="margin-bottom:1rem;"></div>
+
+          <form id="login-form" novalidate>
+            <div class="field-group">
+              <label for="login-id">Email hoặc Tên đăng nhập</label>
+              <input id="login-id" class="input" type="text" placeholder="sinhvien@example.edu.vn" autocomplete="username" required>
+            </div>
+
+            <div class="field-group">
+              <label for="login-pw">
+                <span>Mật khẩu</span>
+                <span style="font-size:0.76rem; font-weight:600; color:var(--text-muted);">Lưu cục bộ trình duyệt</span>
+              </label>
+              <div class="password-wrap">
+                <input id="login-pw" class="input" type="password" placeholder="Nhập mật khẩu của bạn" autocomplete="current-password" required>
+                <button type="button" class="pw-toggle-btn" data-toggle-pw="login-pw">Hiện</button>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:1rem; font-size:0.86rem;">
+              <label style="display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; color:var(--text-secondary);">
+                <input id="login-remember" type="checkbox" checked style="accent-color:var(--primary);">
+                Duy trì phiên đăng nhập cục bộ
+              </label>
+              <a href="settings.html#account" style="font-weight:600;">Quản lý hồ sơ</a>
+            </div>
+
+            <div id="login-feedback" role="status" aria-live="polite" style="margin-bottom:0.85rem;"></div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Đăng nhập vào không gian học →</button>
+          </form>
+
+          <div class="auth-divider">Hoặc trải nghiệm ngay với tài khoản Demo 1 chạm</div>
+
+          <div class="demo-login-grid">
+            <button type="button" class="demo-acc-btn" data-quick-demo="student">
+              <span class="mini-avatar" style="background:linear-gradient(135deg,#06b6d4,#2563eb);">◈</span>
+              <div>
+                <strong>Demo Sinh viên</strong>
+                <span>Lưu tiến độ &amp; bài tập</span>
+              </div>
+            </button>
+            <button type="button" class="demo-acc-btn" data-quick-demo="instructor">
+              <span class="mini-avatar" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);">✦</span>
+              <div>
+                <strong>Demo Giảng viên</strong>
+                <span>Đối chiếu slide &amp; chiếu lớp</span>
+              </div>
+            </button>
+          </div>
+
+          <p style="margin:1.25rem 0 0; text-align:center; font-size:0.88rem; color:var(--text-muted);">
+            Chưa có tài khoản? <a href="register.html" style="font-weight:700;">Đăng ký nhanh</a> hoặc
+            <a href="create-account.html" style="font-weight:700;">Tạo hồ sơ học tập 3 bước</a>
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/models-3d.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

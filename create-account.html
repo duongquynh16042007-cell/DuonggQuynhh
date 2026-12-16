@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tạo tài khoản &amp; Hồ sơ học tập — MathHelp</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/auth-settings.css">
+</head>
+<body class="auth-body" data-auth-page="create">
+  <div class="auth-shell">
+    <!-- Left 3D Visual Showcase Pane -->
+    <aside class="auth-visual-pane" aria-label="Không gian trực quan 3D MathHelp">
+      <img class="auth-bg-photo" src="assets/images/auth-3d-backdrop.jpg" alt="" aria-hidden="true">
+      <div class="auth-visual-scrim" aria-hidden="true"></div>
+      <canvas class="hero-ambient-canvas" data-ambient-particles aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+
+      <div class="auth-visual-top">
+        <a class="auth-brand-light" href="index.html">
+          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="#0c1d36" stroke="#22d3ee" stroke-width="1.5"/>
+            <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <span>MathHelp</span>
+        </a>
+      </div>
+
+      <div class="auth-visual-mid">
+        <div class="auth-3d-widget tilt-3d">
+          <canvas id="auth-3d-canvas" role="img" aria-label="Mô hình mặt bậc hai dạng toàn phương 3D"></canvas>
+          <div class="auth-3d-caption">
+            <span>✦ Mặt paraboloid dạng toàn phương</span>
+            <span>Kéo xoay 3D</span>
+          </div>
+        </div>
+
+        <div class="auth-visual-copy">
+          <h2>Cá nhân hóa hồ sơ Đại số tuyến tính của bạn</h2>
+          <p>Thiết lập thẻ học viên 3D, chọn avatar, xác định 4 chương mục tiêu và tùy biến giao diện Sáng/Tối ngay trước khi bước vào không gian học.</p>
+        </div>
+      </div>
+
+      <div class="auth-visual-bottom">
+        <div class="auth-highlights">
+          <div class="auth-hl-tile">
+            <strong>Bước 1</strong>
+            <span>Thông tin tài khoản</span>
+          </div>
+          <div class="auth-hl-tile">
+            <strong>Bước 2</strong>
+            <span>Avatar &amp; Mục tiêu</span>
+          </div>
+          <div class="auth-hl-tile">
+            <strong>Bước 3</strong>
+            <span>Chủ đề &amp; Thẻ 3D</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right 3-Step Account Creation Wizard -->
+    <main class="auth-form-pane">
+      <header class="auth-topbar">
+        <a class="btn btn-secondary btn-sm" href="index.html">← Về trang chủ</a>
+        <div class="auth-topbar-actions">
+          <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
+            <span class="theme-icon">☾</span>
+          </button>
+          <a class="icon-circle-btn" href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
+        </div>
+      </header>
+
+      <div class="auth-card-wrap">
+        <div class="auth-card">
+          <nav class="auth-tabs-nav" aria-label="Chuyển đổi trang tài khoản">
+            <a class="auth-tab-link" href="login.html">Đăng nhập</a>
+            <a class="auth-tab-link" href="register.html">Đăng ký</a>
+            <a class="auth-tab-link active" href="create-account.html">Tạo tài khoản</a>
+          </nav>
+
+          <h1>Tạo tài khoản học tập</h1>
+          <p class="auth-subtitle">Hoàn tất 3 bước ngắn để tạo hồ sơ MathHelp cục bộ và tùy biến trải nghiệm học tập của riêng bạn.</p>
+
+          <!-- Stepper Indicators -->
+          <div class="wizard-steps" role="list" aria-label="Các bước tạo tài khoản">
+            <div class="wizard-step-pill active" data-step-ind="1" role="listitem">
+              <span class="wizard-step-num">1</span>
+              <span>Tài khoản</span>
+            </div>
+            <div class="wizard-step-pill" data-step-ind="2" role="listitem">
+              <span class="wizard-step-num">2</span>
+              <span>Hồ sơ &amp; Avatar</span>
+            </div>
+            <div class="wizard-step-pill" data-step-ind="3" role="listitem">
+              <span class="wizard-step-num">3</span>
+              <span>Giao diện &amp; Thẻ</span>
+            </div>
+          </div>
+
+          <!-- Live 3D Student Pass Preview -->
+          <div class="id-card-3d tilt-3d" aria-label="Xem trước thẻ thành viên MathHelp 3D">
+            <div class="id-card-head">
+              <span class="pill" style="background:rgba(34,211,238,0.18); color:#67e8f9; border:1px solid rgba(34,211,238,0.35);">MATHHELP PASS · LOCAL</span>
+              <span id="card-preview-role" style="font-size:0.78rem; color:#bae6fd; font-weight:700;">Sinh viên tự học</span>
+            </div>
+            <div class="id-card-user">
+              <div id="card-preview-avatar" class="id-card-avatar-lg" style="background:linear-gradient(135deg,#06b6d4,#2563eb);">◈</div>
+              <div style="min-width:0;">
+                <strong id="card-preview-name" style="display:block; font-size:1.12rem; color:#fff;">Tên học viên của bạn</strong>
+                <span id="card-preview-email" style="display:block; font-size:0.82rem; color:#cbd5e1;">email@example.edu.vn</span>
+                <span id="card-preview-goal" style="display:block; font-size:0.78rem; color:#7dd3fc; margin-top:0.2rem;">Mục tiêu: Ôn tập chuyên sâu Bài 9, 10, 11, 13</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="wizard-form" novalidate>
+            <!-- STEP 1 -->
+            <div data-wizard-step="1">
+              <div class="field-group">
+                <label for="wiz-name">Họ và tên</label>
+                <input id="wiz-name" class="input" type="text" placeholder="Ví dụ: Trần Gia Huy" required>
+              </div>
+              <div class="field-group">
+                <label for="wiz-email">Email</label>
+                <input id="wiz-email" class="input" type="email" placeholder="giahuy@example.edu.vn" required>
+              </div>
+              <div class="field-group">
+                <label for="wiz-pw">Mật khẩu (tối thiểu 6 ký tự)</label>
+                <div class="password-wrap">
+                  <input id="wiz-pw" class="input" type="password" placeholder="Tạo mật khẩu cho hồ sơ cục bộ" required>
+                  <button type="button" class="pw-toggle-btn" data-toggle-pw="wiz-pw">Hiện</button>
+                </div>
+                <div class="pw-meter-bar" aria-hidden="true">
+                  <div id="wiz-pw-fill" class="pw-meter-fill"></div>
+                </div>
+                <div id="wiz-pw-text" class="pw-meter-text">Nhập mật khẩu để đo độ mạnh</div>
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div data-wizard-step="2" hidden>
+              <div class="field-group">
+                <label for="wiz-role">Vai trò học tập</label>
+                <select id="wiz-role" class="select">
+                  <option value="student">Sinh viên tự học</option>
+                  <option value="instructor">Giảng viên / Trợ giảng</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label>Chọn biểu tượng Avatar 3D</label>
+                <div id="wiz-avatar-grid" class="avatar-picker-grid"></div>
+              </div>
+
+              <div class="field-group">
+                <label for="wiz-goal">Mục tiêu học phần</label>
+                <input id="wiz-goal" class="input" type="text" value="Ôn tập chuyên sâu Bài 9, 10, 11, 13" placeholder="Ví dụ: Đạt điểm A môn Đại số tuyến tính">
+              </div>
+
+              <div class="field-group">
+                <label>Chương muốn ưu tiên ôn tập</label>
+                <div class="chapter-check-grid">
+                  <label class="chapter-pick-label"><input type="checkbox" name="wiz-ch" value="9" checked> Bài 9 · Phép chiếu</label>
+                  <label class="chapter-pick-label"><input type="checkbox" name="wiz-ch" value="10" checked> Bài 10 · Đối xứng &amp; XĐD</label>
+                  <label class="chapter-pick-label"><input type="checkbox" name="wiz-ch" value="11" checked> Bài 11 · Đồng dạng &amp; SVD</label>
+                  <label class="chapter-pick-label"><input type="checkbox" name="wiz-ch" value="13" checked> Bài 13 · Giả nghịch đảo A⁺</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div data-wizard-step="3" hidden>
+              <div class="field-group">
+                <label>Chế độ hiển thị yêu thích</label>
+                <div class="theme-cards-grid" style="margin-bottom:0.4rem;">
+                  <button type="button" class="theme-choice active" data-wiz-theme="light">
+                    <div class="theme-preview-box theme-preview-light"></div>
+                    <strong style="font-size:0.86rem;">Sáng thanh lịch</strong>
+                  </button>
+                  <button type="button" class="theme-choice" data-wiz-theme="dark">
+                    <div class="theme-preview-box theme-preview-dark"></div>
+                    <strong style="font-size:0.86rem;">Tối Observatory</strong>
+                  </button>
+                  <button type="button" class="theme-choice" data-wiz-theme="system">
+                    <div class="theme-preview-box theme-preview-system"></div>
+                    <strong style="font-size:0.86rem;">Theo hệ thống</strong>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>Tông màu nhấn</label>
+                <div class="accent-orbs-row">
+                  <button type="button" class="accent-orb-btn active" data-wiz-accent="coral"><span class="accent-dot" style="background:#e2705a;"></span>San hô (Algo Lab)</button>
+                  <button type="button" class="accent-orb-btn" data-wiz-accent="blue"><span class="accent-dot" style="background:#2563eb;"></span>Xanh Cobalt</button>
+                  <button type="button" class="accent-orb-btn" data-wiz-accent="cyan"><span class="accent-dot" style="background:#0e7490;"></span>Cyan 3D</button>
+                  <button type="button" class="accent-orb-btn" data-wiz-accent="violet"><span class="accent-dot" style="background:#6d28d9;"></span>Tím Toán học</button>
+                  <button type="button" class="accent-orb-btn" data-wiz-accent="emerald"><span class="accent-dot" style="background:#059669;"></span>Lục bảo</button>
+                </div>
+              </div>
+
+              <div class="callout callout-info" style="font-size:0.85rem;">
+                Tài khoản và mọi thiết lập giao diện được lưu hoàn toàn cục bộ trên trình duyệt bằng <span class="math-mono">localStorage</span>. Bạn có thể chỉnh sửa lại bất kỳ lúc nào tại trang <strong>Cài đặt trang web</strong>.
+              </div>
+            </div>
+
+            <div id="wizard-feedback" role="status" aria-live="polite" style="margin-bottom:0.85rem;"></div>
+
+            <div style="display:flex; justify-content:space-between; gap:0.65rem;">
+              <button type="button" id="btn-wiz-prev" class="btn btn-secondary" hidden>← Quay lại</button>
+              <button type="button" id="btn-wiz-next" class="btn btn-primary" style="margin-left:auto;">Tiếp tục →</button>
+              <button type="submit" id="btn-wiz-finish" class="btn btn-success" hidden style="margin-left:auto;">✦ Hoàn tất &amp; Vào học ngay</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/models-3d.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

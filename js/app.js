@@ -9,9 +9,55 @@
   const ME = window.MathEngine;
   const MR = window.MathRender;
   const Store = window.MathHelpStorage;
+  const FX = window.MathHelpFX;
+  const M3D = window.MathHelp3D;
   const LESSONS = window.MATHHELP_LESSONS || [];
   const QUIZZES = window.MATHHELP_QUIZZES || [];
   const CORE_IDS = [9, 10, 11, 13];
+  let activeOverview3D = null;
+  let activeLesson3D = null;
+  let lessonReadMode = 'steps'; // 'steps' (Algo Lab 3-column) | 'full' (full-article)
+  let activeStepIndex = 0;
+  let activeLessonRef = null;
+  const openFolders = new Set(['core', 'tools']);
+
+  const FORMULA_SNIPPETS = {
+    9: [
+      'Aᵀ A x̂ = Aᵀ b          // Hệ phương trình chuẩn tắc',
+      'p = A x̂ = P b          // Hình chiếu vuông góc ∈ C(A)',
+      'P = A (Aᵀ A)⁻¹ Aᵀ      // Khi A đủ hạng cột r(A) = n',
+      'e = b − p  ⊥  C(A)      // Aᵀ e = 0, sai số cực tiểu',
+      'D = cột trụ(A)          // TH2 thiếu hạng: x̂_D = (DᵀD)⁻¹Dᵀb'
+    ],
+    10: [
+      'A = Aᵀ = Q Λ Qᵀ        // Phân tích phổ trực giao',
+      'f(x) = xᵀ A x > 0      // Ma trận xác định dương (SPD)',
+      'λᵢ > 0  ⇔  Δₖ > 0       // Trị riêng & định thức con chính',
+      'A = L Lᵀ = L₁ D L₁ᵀ    // Phân tích Cholesky (khi SPD)',
+      '||A||₂ = √λ_max(AᵀA)    // Chuẩn phổ & chuẩn Frobenius ||A||_F'
+    ],
+    11: [
+      'B = M⁻¹ A M            // Hai ma trận đồng dạng',
+      'tr, det, rank, λᵢ      // 6 bất biến qua phép đồng dạng',
+      'A = U Σ Vᵀ             // Phân tích giá trị kỳ dị (SVD)',
+      'A vᵢ = σᵢ uᵢ           // σ₁ ≥ σ₂ ≥ … ≥ σᵣ > 0',
+      'C(A), N(Aᵀ), C(Aᵀ), N(A) // 4 cơ sở trực chuẩn từ U và V'
+    ],
+    13: [
+      'A = U Σ Vᵀ  (m × n)    // Chéo hóa tổng quát U⁻¹ A V = Σ',
+      'A⁺ = V Σ⁺ Uᵀ           // Giả nghịch đảo Moore–Penrose',
+      'A A⁺ A = A, A⁺ A A⁺ = A⁺ // Tiên đề (1) & (2)',
+      '(A A⁺)ᵀ = A A⁺         // Tiên đề (3) & (4) đối xứng',
+      'x⁺ = A⁺ b              // Nghiệm bình phương TT chuẩn min'
+    ],
+    default: [
+      'A x = b                // Hệ phương trình tuyến tính',
+      'RREF([A | b])          // Khử Gauss–Jordan tìm cột trụ',
+      'rank(A) + dim N(A) = n // Định lý hạng – số chiều',
+      'A v = λ v              // Bài toán giá trị riêng – vector riêng',
+      'det(A − λ I) = 0       // Đa thức đặc trưng của ma trận'
+    ]
+  };
 
   const appContent = document.getElementById('app-content');
   const breadcrumbEl = document.getElementById('app-breadcrumb');
@@ -84,49 +130,142 @@
   }
 
   /* =====================================================================
-     SIDEBAR & GLOBAL CHROME
+     SIDEBAR (ALGO LAB COLLAPSIBLE FOLDER TREE) & TOPBAR CHROME
      ===================================================================== */
   function renderSidebar() {
-    const coreUl = document.getElementById('side-core-lessons');
-    const foundUl = document.getElementById('side-foundation-lessons');
+    const treeRoot = document.getElementById('sidebar-tree-root');
     const route = parseRoute();
 
-    const makeItem = (les) => {
-      const st = Store.getLessonStatus(les.id);
-      const info = statusLabel(st);
-      const href = '#/lesson/' + les.id;
-      const isActive = route.path === '/lesson/' + les.id;
-      return (
-        '<li>' +
-        '<a class="side-link' + (isActive ? ' active' : '') + '" href="' + href + '">' +
-        '<span class="side-lesson-row">' +
-        '<span class="status-dot ' + info.dot + '" aria-hidden="true"></span>' +
-        '<span class="side-lesson-title">' + MR.escapeHTML(les.code + ': ' + les.shortTitle) + '</span>' +
-        '</span>' +
-        (les.isCore ? '<span class="core-star">★</span>' : '') +
-        '</a>' +
-        '</li>'
-      );
-    };
+    // Update top nav active tab
+    const activeTab =
+      route.segments[0] === 'lesson'
+        ? 'lesson'
+        : route.segments[0] === 'tools'
+        ? 'tools'
+        : route.segments[0] === 'practice'
+        ? 'practice'
+        : 'overview';
 
-    coreUl.innerHTML = LESSONS.filter((l) => l.isCore).map(makeItem).join('');
-    foundUl.innerHTML = LESSONS.filter((l) => !l.isCore).map(makeItem).join('');
-
-    // Highlight static sidebar links
-    document.querySelectorAll('.side-link[data-route]').forEach((a) => {
-      const target = a.getAttribute('data-route').slice(1);
-      a.classList.toggle('active', route.path === target);
+    document.querySelectorAll('[data-top-tab]').forEach((a) => {
+      a.classList.toggle('active', a.dataset.topTab === activeTab);
     });
 
+    // Keep "Học bài" link pointing to last visited lesson
     const sum = Store.getSummary(LESSONS.length, CORE_IDS, QUIZZES.length);
-    sideRoleName.textContent = sum.roleLabel;
-    sideProgressMini.textContent = sum.completed + ' / ' + sum.totalLessons + ' bài hoàn thành';
-    if (sum.role === 'guest') {
-      syncPill.className = 'pill pill-amber';
-      syncPill.textContent = 'Chế độ Khách (không lưu)';
-    } else {
-      syncPill.className = 'pill pill-emerald';
-      syncPill.textContent = 'Lưu cục bộ (localStorage)';
+    const learnTab = document.querySelector('[data-top-tab="lesson"]');
+    if (learnTab) learnTab.href = '#/lesson/' + sum.lastLessonId;
+
+    if (treeRoot) {
+      const coreLessons = LESSONS.filter((l) => l.isCore);
+      const groupMat = LESSONS.filter((l) => l.id >= 1 && l.id <= 4);
+      const groupVec = LESSONS.filter((l) => (l.id >= 5 && l.id <= 8) || l.id === 12);
+
+      // Ensure active lesson's folder stays open
+      if (route.segments[0] === 'lesson') {
+        const lid = Number(route.segments[1]);
+        if (CORE_IDS.includes(lid)) openFolders.add('core');
+        else if (lid >= 1 && lid <= 4) openFolders.add('mat');
+        else openFolders.add('vec');
+      } else if (route.segments[0] === 'tools') {
+        openFolders.add('tools');
+      }
+
+      const doneCount = (arr) => arr.filter((l) => Store.getLessonStatus(l.id) === 'completed').length;
+
+      const makeLessonRows = (arr) =>
+        arr
+          .map((les) => {
+            const st = Store.getLessonStatus(les.id);
+            const info = statusLabel(st);
+            const isActive = route.path === '/lesson/' + les.id;
+            return (
+              '<li>' +
+              '<a class="tree-item' + (isActive ? ' active' : '') + '" href="#/lesson/' + les.id + '">' +
+              '<span class="tree-item-main">' +
+              '<span class="status-dot ' + info.dot + '" aria-hidden="true"></span>' +
+              '<span class="tree-item-text">' + MR.escapeHTML(les.code + '. ' + les.shortTitle) + '</span>' +
+              '</span>' +
+              '</a>' +
+              '</li>'
+            );
+          })
+          .join('');
+
+      const makeFolder = (id, title, stat, itemsHTML) => {
+        const isOpen = openFolders.has(id);
+        return (
+          '<div class="tree-group' + (isOpen ? ' open' : '') + '" data-folder-id="' + id + '">' +
+          '<button type="button" class="tree-folder-btn" aria-expanded="' + isOpen + '">' +
+          '<span class="tree-folder-left">' +
+          '<span class="tree-chev" aria-hidden="true">▸</span>' +
+          '<svg class="tree-folder-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>' +
+          '<span class="tree-folder-label">' + MR.escapeHTML(title) + '</span>' +
+          '</span>' +
+          '<span class="tree-folder-stat">' + MR.escapeHTML(stat) + '</span>' +
+          '</button>' +
+          '<div class="tree-fold"><div class="tree-fold-inner">' +
+          '<ul class="tree-list">' + itemsHTML + '</ul>' +
+          '</div></div>' +
+          '</div>'
+        );
+      };
+
+      const toolsHTML = [
+        { route: '/tools/projection', label: 'Phép chiếu & Bình phương TT' },
+        { route: '/tools/svd', label: 'SVD & Giả nghịch đảo A⁺' },
+        { route: '/tools/symmetric', label: 'Đối xứng, Cholesky & Chuẩn' },
+        { route: '/practice', label: 'Luyện tập (16 câu hỏi)' }
+      ]
+        .map((t) => {
+          const isActive = route.path === t.route;
+          return (
+            '<li><a class="tree-item' + (isActive ? ' active' : '') + '" href="#' + t.route + '">' +
+            '<span class="tree-item-main"><span class="tree-item-text">' + MR.escapeHTML(t.label) + '</span></span>' +
+            '</a></li>'
+          );
+        })
+        .join('');
+
+      const accountHTML = [
+        { href: 'settings.html', label: '⚙ Cài đặt trang web' },
+        { href: 'login.html', label: 'Đăng nhập' },
+        { href: 'register.html', label: 'Đăng ký nhanh' },
+        { href: 'create-account.html', label: 'Tạo tài khoản hồ sơ' },
+        { href: 'index.html', label: '← Trang giới thiệu' }
+      ]
+        .map(
+          (item) =>
+            '<li><a class="tree-item" href="' + item.href + '">' +
+            '<span class="tree-item-main"><span class="tree-item-text">' + MR.escapeHTML(item.label) + '</span></span>' +
+            '</a></li>'
+        )
+        .join('');
+
+      treeRoot.innerHTML =
+        makeFolder('core', '01. Trọng tâm (9, 10, 11, 13)', doneCount(coreLessons) + '/' + coreLessons.length, makeLessonRows(coreLessons)) +
+        makeFolder('mat', '02. Ma trận & Hệ PT (1–4)', doneCount(groupMat) + '/' + groupMat.length, makeLessonRows(groupMat)) +
+        makeFolder('vec', '03. Không gian & Chéo hóa', doneCount(groupVec) + '/' + groupVec.length, makeLessonRows(groupVec)) +
+        makeFolder('tools', '04. Phòng thí nghiệm & Bài tập', '4', toolsHTML) +
+        makeFolder('account', '05. Tài khoản & Cài đặt', '5', accountHTML);
+
+      treeRoot.querySelectorAll('.tree-folder-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const grp = btn.closest('.tree-group');
+          const fid = grp.dataset.folderId;
+          const nowOpen = grp.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(nowOpen));
+          if (nowOpen) openFolders.add(fid);
+          else openFolders.delete(fid);
+        });
+      });
+    }
+
+    if (sideRoleName) sideRoleName.textContent = sum.roleLabel;
+    if (sideProgressMini) sideProgressMini.textContent = sum.completed + ' / ' + sum.totalLessons;
+    const progressBar = document.getElementById('side-progress-bar');
+    if (progressBar) progressBar.style.width = sum.pct + '%';
+    if (syncPill) {
+      syncPill.textContent = sum.role === 'guest' ? 'Chế độ Khách (không lưu)' : 'Lưu cục bộ (localStorage)';
     }
   }
 
@@ -188,29 +327,36 @@
         '<button type="button" id="btn-clear-search" class="btn btn-secondary btn-sm">Xem tất cả 13 bài</button>' +
         '</div>';
 
+    if (activeOverview3D) {
+      activeOverview3D.destroy();
+      activeOverview3D = null;
+    }
+
     appContent.innerHTML =
+      '<div class="al-page-wrap al-fresh">' +
       '<section class="continue-banner">' +
       '<div>' +
-      '<span class="pill" style="background:rgba(34,211,238,0.16); color:#67e8f9; border:1px solid rgba(34,211,238,0.3); margin-bottom:0.5rem;">' +
+      '<span class="pill pill-primary" style="margin-bottom:0.45rem;">' +
       MR.escapeHTML(sum.roleLabel) +
       '</span>' +
       '<h1>Tiếp tục học: ' + MR.escapeHTML(lastLesson.code + ' — ' + lastLesson.title) + '</h1>' +
       '<p>' + MR.escapeHTML(lastLesson.summary) + '</p>' +
+      '<div style="display:flex; flex-wrap:wrap; gap:0.55rem; margin-top:0.95rem;">' +
+      '<a class="btn btn-primary" href="#/lesson/' + lastLesson.id + '">Tiếp tục học →</a>' +
+      '<a class="btn btn-secondary" href="#/practice">Làm bài tập ngay</a>' +
       '</div>' +
-      '<div style="display:flex; flex-wrap:wrap; gap:0.6rem;">' +
-      '<a class="btn btn-accent" href="#/lesson/' + lastLesson.id + '">Tiếp tục học →</a>' +
-      '<a class="btn btn-ghost-dark" href="#/practice">Làm bài tập ngay</a>' +
       '</div>' +
+      '<img class="continue-banner-art" src="assets/images/hero-3d-crystal.jpg" alt="Minh họa 3D Đại số tuyến tính">' +
       '</section>' +
 
       '<div class="stats-row">' +
-      '<div class="card stat-card">' +
+      '<div class="card stat-card tilt-3d">' +
       '<div class="ring-wrap">' +
       '<svg width="68" height="68" viewBox="0 0 68 68" aria-label="Tiến độ ' + sum.pct + '%">' +
-      '<circle cx="34" cy="34" r="28" fill="none" stroke="#e2e8f0" stroke-width="7"/>' +
-      '<circle cx="34" cy="34" r="28" fill="none" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round" ' +
+      '<circle cx="34" cy="34" r="28" fill="none" stroke="var(--border)" stroke-width="7"/>' +
+      '<circle cx="34" cy="34" r="28" fill="none" stroke="var(--primary)" stroke-width="7" stroke-linecap="round" ' +
       'stroke-dasharray="' + circumference.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '" transform="rotate(-90 34 34)"/>' +
-      '<text x="34" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">' + sum.pct + '%</text>' +
+      '<text x="34" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text)">' + sum.pct + '%</text>' +
       '</svg>' +
       '</div>' +
       '<div>' +
@@ -220,7 +366,7 @@
       '</div>' +
       '</div>' +
 
-      '<div class="card stat-card">' +
+      '<div class="card stat-card tilt-3d">' +
       '<div>' +
       '<h3>4 Chương trọng tâm (9, 10, 11, 13)</h3>' +
       '<div class="stat-big">' + sum.coreCompleted + ' / ' + sum.coreTotal + ' chương</div>' +
@@ -228,7 +374,7 @@
       '</div>' +
       '</div>' +
 
-      '<div class="card stat-card">' +
+      '<div class="card stat-card tilt-3d">' +
       '<div>' +
       '<h3>Luyện tập đã đạt</h3>' +
       '<div class="stat-big">' + sum.quizSolved + ' / ' + sum.totalQuizzes + ' câu</div>' +
@@ -236,6 +382,22 @@
       '</div>' +
       '</div>' +
       '</div>' +
+
+      '<section class="overview-3d-strip" aria-label="Mô hình 3D tương tác nhanh">' +
+      '<div class="overview-3d-canvas-wrap">' +
+      '<canvas id="ov-3d-canvas" role="img" aria-label="Mô hình 3D tương tác Đại số tuyến tính"></canvas>' +
+      '</div>' +
+      '<div class="overview-3d-info">' +
+      '<span class="pill pill-primary" style="align-self:flex-start;">Mô hình 3D đẳng cự · Kéo để xoay</span>' +
+      '<h2>Quan sát hình học 3D trước khi vào bài</h2>' +
+      '<p id="ov-3d-caption">Phép chiếu vuông góc vector b lên mặt phẳng C(A) với sai số e ⊥ C(A).</p>' +
+      '<div style="display:flex; flex-wrap:wrap; gap:0.4rem;">' +
+      '<button type="button" class="btn btn-primary btn-sm" data-ov-3d="projection3d">Phép chiếu ℝ³</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-ov-3d="svd3d">Elipxoit SVD</button>' +
+      '<button type="button" class="btn btn-secondary btn-sm" data-ov-3d="quadratic3d">Mặt toàn phương</button>' +
+      '</div>' +
+      '</div>' +
+      '</section>' +
 
       '<div class="callout callout-info" style="margin-bottom:1.2rem;">' +
       '<div class="callout-title">Minh bạch lưu trữ tiến độ</div>' +
@@ -265,7 +427,34 @@
       '</div>' +
       '</div>' +
 
-      '<div class="lesson-list-grid">' + lessonCardsHTML + '</div>';
+      '<div class="lesson-list-grid">' + lessonCardsHTML + '</div>' +
+      '</div>';
+
+    const ov3dCanvas = document.getElementById('ov-3d-canvas');
+    if (ov3dCanvas && M3D) {
+      activeOverview3D = M3D.mount(ov3dCanvas, {
+        scene: 'projection3d',
+        autoRotate: true,
+        interactive: true
+      });
+      const ov3dCaption = document.getElementById('ov-3d-caption');
+      const captions = {
+        projection3d: 'Phép chiếu vuông góc vector b lên mặt phẳng C(A) với sai số e ⊥ C(A).',
+        svd3d: 'Biến dạng hình cầu đơn vị S² thành elipxoit 3D theo ba trục kỳ dị σ₁u₁, σ₂u₂, σ₃u₃.',
+        quadratic3d: 'Mặt bậc hai dạng toàn phương z = xᵀAx với cực tiểu duy nhất tại gốc tọa độ.'
+      };
+      appContent.querySelectorAll('[data-ov-3d]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sc = btn.dataset.ov3d;
+          activeOverview3D.setScene(sc, sc === 'quadratic3d' ? 'spd' : 'default');
+          if (ov3dCaption) ov3dCaption.textContent = captions[sc] || '';
+          appContent.querySelectorAll('[data-ov-3d]').forEach((b) => {
+            b.className = 'btn btn-sm ' + (b === btn ? 'btn-primary' : 'btn-secondary');
+          });
+        });
+      });
+    }
+    if (FX) FX.initTilt(appContent);
 
     appContent.querySelectorAll('[data-ov-filter]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -297,14 +486,130 @@
   }
 
   /* =====================================================================
-     VIEW 2: LESSON DETAIL READER (#/lesson/:id)
+     VIEW 2: LESSON DETAIL READER — ALGO LAB 3-COLUMN INTERACTIVE WORKSPACE
+     (100% Verbatim Lecture Content from data-lessons.js)
      ===================================================================== */
-  function renderLessonDetail(lessonId) {
+  function buildMiniStairsSVG(activeSlot) {
+    // 4-step isometric mini-stairs icon inspired by Algo Lab
+    const slots = [0, 1, 2, 3];
+    const blocks = slots
+      .map((i) => {
+        const x = 6 + i * 11;
+        const y = 30 - i * 6;
+        const h = 8 + i * 6;
+        const isOn = i === activeSlot;
+        const fillTop = isOn ? 'var(--coral)' : 'var(--iso-top)';
+        const fillSide = isOn ? 'var(--coral-deep)' : 'var(--coral-200)';
+        return (
+          '<polygon points="' + x + ',' + y + ' ' + (x + 11) + ',' + (y - 5) + ' ' + (x + 20) + ',' + y + ' ' + (x + 9) + ',' + (y + 5) + '" fill="' + fillTop + '" stroke="var(--ink)" stroke-width="1.2"/>' +
+          '<polygon points="' + x + ',' + y + ' ' + (x + 9) + ',' + (y + 5) + ' ' + (x + 9) + ',' + (y + 5 + h) + ' ' + x + ',' + (y + h) + '" fill="var(--paper-sunk)" stroke="var(--ink)" stroke-width="1.2"/>' +
+          '<polygon points="' + (x + 9) + ',' + (y + 5) + ' ' + (x + 20) + ',' + y + ' ' + (x + 20) + ',' + (y + h) + ' ' + (x + 9) + ',' + (y + 5 + h) + '" fill="' + fillSide + '" stroke="var(--ink)" stroke-width="1.2"/>'
+        );
+      })
+      .join('');
+    return '<svg class="al-mini-stairs" width="66" height="46" viewBox="0 0 66 46" aria-hidden="true">' + blocks + '</svg>';
+  }
+
+  function lessonDefault3DScene(lessonId) {
+    if (lessonId === 9) return { scene: 'projection3d', preset: 'default' };
+    if (lessonId === 10) return { scene: 'quadratic3d', preset: 'spd' };
+    if (lessonId === 11 || lessonId === 13) return { scene: 'svd3d', preset: 'ellipsoid' };
+    return { scene: 'crystal3d', preset: 'default' };
+  }
+
+  function buildLessonSteps(lesson, examplesHTML, cautionsHTML, quickCheckHTML) {
+    const steps = [];
+    steps.push({
+      id: 'sec-objectives',
+      tag: 'MỤC TIÊU',
+      title: 'Mục tiêu học tập',
+      codeLine: 0,
+      html:
+        '<p style="color:var(--ink-3); margin-bottom:0.65rem;">' + MR.escapeHTML(lesson.summary) + '</p>' +
+        '<ul class="step-list">' +
+        lesson.objectives.map((o) => '<li>' + MR.escapeHTML(o) + '</li>').join('') +
+        '</ul>' +
+        '<div class="callout callout-info" style="margin-top:0.85rem;">' +
+        '<div class="callout-title">Nguồn tài liệu</div>' +
+        MR.escapeHTML(lesson.sourceNote) +
+        '</div>'
+    });
+
+    lesson.sections.forEach((sec, i) => {
+      steps.push({
+        id: sec.id,
+        tag: 'LÝ THUYẾT',
+        title: sec.title,
+        codeLine: Math.min(3, i + 1),
+        html: sec.html
+      });
+    });
+
+    steps.push({
+      id: 'sec-examples',
+      tag: 'VÍ DỤ PDF',
+      title: 'Ví dụ từng bước từ tài liệu',
+      codeLine: 4,
+      html: examplesHTML
+    });
+
+    if (lesson.cautions && lesson.cautions.length) {
+      steps.push({
+        id: 'sec-cautions',
+        tag: 'LƯU Ý SLIDE',
+        title: 'Lưu ý đối chiếu tài liệu & Điểm kiểm tra',
+        codeLine: 4,
+        html:
+          '<div class="slide-note-callout">' +
+          lesson.cautions
+            .map(
+              (c) =>
+                '<div class="callout callout-warn">' +
+                '<div class="callout-title">⚠ ' + MR.escapeHTML(c.title) + '</div>' +
+                '<div>' + MR.escapeHTML(c.body) + '</div>' +
+                '</div>'
+            )
+            .join('') +
+          '</div>'
+      });
+    }
+
+    steps.push({
+      id: 'sec-mistakes',
+      tag: 'CẦN TRÁNH',
+      title: 'Lỗi thường gặp cần tránh',
+      codeLine: 3,
+      html:
+        '<ul class="step-list">' +
+        lesson.mistakes.map((m) => '<li>' + MR.escapeHTML(m) + '</li>').join('') +
+        '</ul>'
+    });
+
+    if (lesson.quickCheck) {
+      steps.push({
+        id: 'sec-quickcheck',
+        tag: 'KIỂM TRA',
+        title: 'Tự kiểm tra nhanh cuối bài',
+        codeLine: 2,
+        html: quickCheckHTML,
+        isQuickCheck: true
+      });
+    }
+
+    return steps;
+  }
+
+  function renderLessonDetail(lessonId, initialStep) {
     const lesson = LESSONS.find((l) => l.id === Number(lessonId));
     if (!lesson) {
       appContent.innerHTML =
         '<div class="empty-state"><h2>Không tìm thấy bài học</h2><p>Bài học bạn chọn không tồn tại trong bộ tài liệu.</p><a class="btn btn-primary" href="#/overview">Về Tổng quan</a></div>';
       return;
+    }
+
+    if (activeLesson3D) {
+      activeLesson3D.destroy();
+      activeLesson3D = null;
     }
 
     Store.touchLesson(lesson.id);
@@ -320,19 +625,9 @@
     breadcrumbEl.innerHTML =
       'MathHelp / Bài học / <strong>' + MR.escapeHTML(lesson.code + ': ' + lesson.shortTitle) + '</strong>';
 
-    // Build Table of Contents
-    const tocItems = [{ id: 'sec-objectives', title: 'Mục tiêu học tập' }]
-      .concat(lesson.sections.map((s) => ({ id: s.id, title: s.title })))
-      .concat([{ id: 'sec-examples', title: 'Ví dụ từng bước' }]);
-    if (lesson.cautions && lesson.cautions.length) {
-      tocItems.push({ id: 'sec-cautions', title: 'Lưu ý đối chiếu tài liệu' });
-    }
-    tocItems.push({ id: 'sec-mistakes', title: 'Lỗi thường gặp' });
-    tocItems.push({ id: 'sec-quickcheck', title: 'Tự kiểm tra nhanh' });
-
     const cautionsHTML =
       lesson.cautions && lesson.cautions.length
-        ? '<section id="sec-cautions" class="lesson-section">' +
+        ? '<section id="sec-cautions" class="lesson-section slide-note-callout">' +
           '<h2>Lưu ý đối chiếu tài liệu &amp; Điểm cần giảng viên kiểm tra</h2>' +
           lesson.cautions
             .map(
@@ -348,21 +643,21 @@
 
     const instructorBanner =
       state.role === 'instructor' && lesson.cautions && lesson.cautions.length
-        ? '<div class="callout callout-warn" style="margin-bottom:1.1rem;">' +
-          '<div class="callout-title">Chế độ Giảng viên: Bài này có ' + lesson.cautions.length + ' lưu ý đối chiếu tài liệu</div>' +
-          '<a href="#sec-cautions" style="font-weight:700; color:#78350f; text-decoration:underline;">Xem ngay mục Lưu ý đối chiếu ↓</a>' +
+        ? '<div class="callout callout-warn" style="margin:0 0 8px;">' +
+          '<div class="callout-title">Chế độ Giảng viên: ' + lesson.cautions.length + ' lưu ý đối chiếu tài liệu</div>' +
+          'Xem bước <strong>Lưu ý đối chiếu tài liệu</strong> trong thanh tiến trình bên dưới.' +
           '</div>'
         : '';
 
     const examplesHTML = lesson.examples
-      .map((ex, i) => {
+      .map((ex) => {
         const linkHref = ex.toolLink
           ? ex.toolLink.route + (ex.toolLink.preset ? '?preset=' + encodeURIComponent(ex.toolLink.preset) : '')
           : '';
         return (
           '<div class="example-card">' +
           '<div class="example-head">' +
-          '<h3 style="margin:0; font-size:1.02rem;">' + MR.escapeHTML(ex.title) + '</h3>' +
+          '<h3 style="margin:0; font-size:0.98rem;">' + MR.escapeHTML(ex.title) + '</h3>' +
           (ex.toolLink
             ? '<a class="btn btn-primary btn-sm" href="' + linkHref + '">' + MR.escapeHTML(ex.toolLink.label) + '</a>'
             : '') +
@@ -377,11 +672,9 @@
       .join('');
 
     const qc = lesson.quickCheck;
-    const quickCheckHTML = qc
-      ? '<section id="sec-quickcheck" class="lesson-section">' +
-        '<h2>Tự kiểm tra nhanh cuối bài</h2>' +
-        '<div class="mini-check-box">' +
-        '<p style="font-weight:600; margin-bottom:0.75rem;">' + qc.questionHTML + '</p>' +
+    const quickCheckInnerHTML = qc
+      ? '<div class="mini-check-box">' +
+        '<p style="font-weight:650; margin-bottom:0.75rem;">' + qc.questionHTML + '</p>' +
         '<div class="quiz-options" role="radiogroup" aria-label="Phương án tự kiểm tra">' +
         qc.options
           .map(
@@ -399,53 +692,31 @@
         '</div>' +
         '<div id="qc-hint-box" class="hint-box" hidden><strong>Gợi ý:</strong> ' + MR.escapeHTML(qc.hint) + '</div>' +
         '<div id="qc-feedback" role="status" aria-live="polite" style="margin-top:0.75rem;"></div>' +
-        '</div>' +
-        '</section>'
+        '</div>'
       : '';
 
-    const relatedHTML =
-      '<div class="card" style="margin-bottom:1.15rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">' +
-      '<div><strong>Thực hành tiếp theo cho ' + MR.escapeHTML(lesson.code) + '</strong>' +
-      '<p style="margin:0.15rem 0 0; font-size:0.88rem; color:var(--text-muted);">Mở công cụ tương tác liên quan hoặc làm bộ bài tập của chương.</p></div>' +
-      '<div style="display:flex; flex-wrap:wrap; gap:0.5rem;">' +
-      (lesson.relatedTools || [])
-        .map((t) => '<a class="btn btn-primary btn-sm" href="' + t.route + '">' + MR.escapeHTML(t.label) + '</a>')
-        .join('') +
-      (lesson.isCore
-        ? '<a class="btn btn-secondary btn-sm" href="#/practice?lesson=' + lesson.id + '">Bài tập ' + MR.escapeHTML(lesson.code) + '</a>'
-        : '<a class="btn btn-secondary btn-sm" href="#/practice">Ngân hàng bài tập</a>') +
-      '</div>' +
-      '</div>';
+    const steps = buildLessonSteps(lesson, examplesHTML, cautionsHTML, quickCheckInnerHTML);
+    if (activeLessonRef !== lesson.id) {
+      activeLessonRef = lesson.id;
+      activeStepIndex = typeof initialStep === 'number' ? Math.max(0, Math.min(steps.length - 1, initialStep)) : 0;
+    } else if (typeof initialStep === 'number') {
+      activeStepIndex = Math.max(0, Math.min(steps.length - 1, initialStep));
+    } else {
+      activeStepIndex = Math.max(0, Math.min(steps.length - 1, activeStepIndex));
+    }
 
-    appContent.innerHTML =
-      '<div class="lesson-layout">' +
-      '<article class="lesson-article">' +
-      '<div class="card lesson-header-card">' +
-      '<div style="display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center;">' +
-      '<span class="pill ' + (lesson.isCore ? 'pill-primary' : 'pill-cyan') + '">' + MR.escapeHTML(lesson.code) + '</span>' +
-      (lesson.isCore ? '<span class="pill pill-violet">Chương trọng tâm</span>' : '') +
-      '<span class="pill ' + stInfo.cls + '" id="lesson-status-badge">' + stInfo.text + '</span>' +
-      '<span style="font-size:0.8rem; color:var(--text-muted); margin-left:auto;">Nguồn: ' + MR.escapeHTML(lesson.sourceNote) + '</span>' +
-      '</div>' +
-      '<h1>' + MR.escapeHTML(lesson.title) + '</h1>' +
-      '<p style="color:var(--text-muted); margin:0;">' + MR.escapeHTML(lesson.summary) + '</p>' +
-      '<div class="status-bar">' +
-      '<span style="font-size:0.84rem; font-weight:700; color:var(--text-secondary);">Trạng thái học của bạn:</span>' +
-      '<button type="button" class="btn btn-sm ' + (curStatus === 'not_started' ? 'btn-primary' : 'btn-secondary') + '" data-set-status="not_started">Chưa học</button>' +
-      '<button type="button" class="btn btn-sm ' + (curStatus === 'in_progress' ? 'btn-primary' : 'btn-secondary') + '" data-set-status="in_progress">Đang học</button>' +
-      '<button type="button" class="btn btn-sm ' + (curStatus === 'completed' ? 'btn-success' : 'btn-secondary') + '" data-set-status="completed">✓ Hoàn thành</button>' +
-      '</div>' +
-      '</div>' +
+    const codeLines = FORMULA_SNIPPETS[lesson.id] || FORMULA_SNIPPETS.default;
+    const activeStair = lesson.isCore ? CORE_IDS.indexOf(lesson.id) : Math.min(3, Math.floor((lesson.id - 1) / 3));
+    const chapterNum = String(lesson.id).padStart(2, '0');
+    const groupName = lesson.isCore ? 'Trọng tâm' : 'Nền tảng';
+    const def3d = lessonDefault3DScene(lesson.id);
 
-      instructorBanner +
-
+    const fullArticleHTML =
+      '<div class="al-full-article">' +
       '<section id="sec-objectives" class="lesson-section">' +
       '<h2>Mục tiêu học tập</h2>' +
-      '<ul class="step-list">' +
-      lesson.objectives.map((o) => '<li>' + MR.escapeHTML(o) + '</li>').join('') +
-      '</ul>' +
+      '<ul class="step-list">' + lesson.objectives.map((o) => '<li>' + MR.escapeHTML(o) + '</li>').join('') + '</ul>' +
       '</section>' +
-
       lesson.sections
         .map(
           (sec) =>
@@ -455,74 +726,143 @@
             '</section>'
         )
         .join('') +
-
-      '<section id="sec-examples" class="lesson-section">' +
-      '<h2>Ví dụ từng bước từ tài liệu</h2>' +
-      examplesHTML +
-      '</section>' +
-
+      '<section id="sec-examples" class="lesson-section"><h2>Ví dụ từng bước từ tài liệu</h2>' + examplesHTML + '</section>' +
       cautionsHTML +
-
-      '<section id="sec-mistakes" class="lesson-section">' +
-      '<h2>Lỗi thường gặp cần tránh</h2>' +
-      '<ul class="step-list">' +
+      '<section id="sec-mistakes" class="lesson-section"><h2>Lỗi thường gặp cần tránh</h2><ul class="step-list">' +
       lesson.mistakes.map((m) => '<li>' + MR.escapeHTML(m) + '</li>').join('') +
-      '</ul>' +
+      '</ul></section>' +
+      (qc ? '<section id="sec-quickcheck" class="lesson-section"><h2>Tự kiểm tra nhanh cuối bài</h2>' + quickCheckInnerHTML + '</section>' : '') +
+      '<nav class="lesson-pager" aria-label="Chuyển bài trước và bài tiếp theo">' +
+      (prevLes ? '<a class="btn btn-secondary" href="#/lesson/' + prevLes.id + '">← ' + MR.escapeHTML(prevLes.code + ': ' + prevLes.shortTitle) + '</a>' : '<span></span>') +
+      (nextLes ? '<a class="btn btn-primary" href="#/lesson/' + nextLes.id + '">' + MR.escapeHTML(nextLes.code + ': ' + nextLes.shortTitle) + ' →</a>' : '<a class="btn btn-primary" href="#/practice">Chuyển sang Luyện tập →</a>') +
+      '</nav>' +
+      '</div>';
+
+    const toolButtonsHTML = (lesson.relatedTools || [])
+      .map((t) => '<a class="btn btn-secondary btn-sm" href="' + t.route + '">' + MR.escapeHTML(t.label) + '</a>')
+      .join('');
+
+    appContent.innerHTML =
+      '<div class="al-lesson-workspace al-fresh">' +
+      /* ---------- CENTER COLUMN (Lesson Title + Isometric Visual Stage + Stepper OR Full Reader) ---------- */
+      '<section class="al-lesson-center">' +
+      '<div class="al-lesson-head">' +
+      '<div style="min-width:0; flex:1;">' +
+      '<h1>' + MR.escapeHTML(lesson.title) + '</h1>' +
+      '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">' +
+      '<div class="al-mode-switch" role="tablist" aria-label="Chế độ xem bài học">' +
+      '<button type="button" class="al-mode-btn' + (lessonReadMode === 'steps' ? ' active' : '') + '" data-read-mode="steps">Từng bước (Algo Lab)</button>' +
+      '<button type="button" class="al-mode-btn' + (lessonReadMode === 'full' ? ' active' : '') + '" data-read-mode="full">Đọc toàn bài</button>' +
+      '</div>' +
+      '<span class="pill ' + stInfo.cls + '" id="lesson-status-badge">' + stInfo.text + '</span>' +
+      '</div>' +
+      '</div>' +
+      '<div class="al-chapter-meta">' +
+      '<div class="al-chapter-info">' +
+      '<span class="al-chapter-line1"><span class="al-chapter-badge">' + chapterNum + '</span> ' + groupName + '</span>' +
+      '<span class="al-chapter-line2">BÀI ' + lesson.id + ' / ' + LESSONS.length + '</span>' +
+      '</div>' +
+      buildMiniStairsSVG(activeStair) +
+      '</div>' +
+      '</div>' +
+
+      instructorBanner +
+
+      (lessonReadMode === 'steps'
+        ? '<div class="al-stage" aria-label="Sân khấu trực quan 3D đẳng cự">' +
+          '<canvas id="lesson-3d-canvas" role="img" aria-label="Mô hình 3D tương tác minh họa ' + MR.escapeHTML(lesson.title) + '"></canvas>' +
+          '<div class="al-stage-hud-top">' +
+          '<span class="al-stage-pill">✦ Kéo xoay mô hình 3D</span>' +
+          '<div class="al-stage-ctrl-group">' +
+          '<button type="button" class="al-stage-btn' + (def3d.scene === 'projection3d' ? ' active' : '') + '" data-l3d-scene="projection3d">Chiếu ℝ³</button>' +
+          '<button type="button" class="al-stage-btn' + (def3d.scene === 'svd3d' ? ' active' : '') + '" data-l3d-scene="svd3d">SVD 3D</button>' +
+          '<button type="button" class="al-stage-btn' + (def3d.scene === 'quadratic3d' ? ' active' : '') + '" data-l3d-scene="quadratic3d">Toàn phương</button>' +
+          '<button type="button" class="al-stage-btn" id="l3d-reset">↺</button>' +
+          '</div>' +
+          '</div>' +
+          '<div class="al-stage-hud-bottom">' +
+          '<div id="l3d-stats" class="al-stage-stats tabular">Đang hiển thị mô hình 3D...</div>' +
+          '</div>' +
+          '</div>' +
+
+          '<div class="al-stepper" aria-label="Thanh chuyển bước trong bài học">' +
+          '<div class="al-stepper-head">' +
+          '<span class="al-stepper-eyebrow">TRONG BÀI HỌC NÀY</span>' +
+          '<span id="al-step-counter" class="al-stepper-count">Phần ' + (activeStepIndex + 1) + ' / ' + steps.length + '</span>' +
+          '</div>' +
+          '<div class="al-stepper-row">' +
+          '<button type="button" id="al-prev-arrow" class="al-step-arrow" aria-label="Phần trước">‹</button>' +
+          '<div id="al-step-track" class="al-step-track" role="tablist"></div>' +
+          '<button type="button" id="al-next-arrow" class="al-step-arrow" aria-label="Phần tiếp theo">›</button>' +
+          '</div>' +
+          '</div>'
+        : fullArticleHTML) +
       '</section>' +
 
-      quickCheckHTML +
-      relatedHTML +
+      /* ---------- RIGHT RAIL (Step Explanation Card + Dark Formula Block + Live Facts Card) ---------- */
+      '<aside class="al-rail" aria-label="Giải thích từng bước, công thức và thông số">' +
+      (lessonReadMode === 'steps'
+        ? '<article id="al-step-card" class="al-step-card"></article>'
+        : '<article class="al-step-card">' +
+          '<div class="al-step-meta"><span class="al-step-label">MỤC LỤC NHANH</span><span class="al-step-tag">TOÀN BÀI</span></div>' +
+          '<h2 class="al-step-title">Điều hướng mục trong ' + MR.escapeHTML(lesson.code) + '</h2>' +
+          '<div style="display:grid; gap:4px;">' +
+          steps.map((st, i) => '<a class="tree-item" href="javascript:void(0)" data-scroll-to="' + st.id + '"><span class="tabular">' + (i + 1) + '. ' + MR.escapeHTML(st.title) + '</span></a>').join('') +
+          '</div>' +
+          '</article>') +
 
-      '<nav class="lesson-pager" aria-label="Chuyển bài trước và bài tiếp theo">' +
-      (prevLes
-        ? '<a class="btn btn-secondary" href="#/lesson/' + prevLes.id + '">← ' + MR.escapeHTML(prevLes.code + ': ' + prevLes.shortTitle) + '</a>'
-        : '<span></span>') +
-      (nextLes
-        ? '<a class="btn btn-primary" href="#/lesson/' + nextLes.id + '">' + MR.escapeHTML(nextLes.code + ': ' + nextLes.shortTitle) + ' →</a>'
-        : '<a class="btn btn-primary" href="#/practice">Chuyển sang Luyện tập →</a>') +
-      '</nav>' +
-      '</article>' +
-
-      '<aside class="card toc-card" aria-label="Mục lục bài học">' +
-      '<h2>Mục lục bài này</h2>' +
-      '<ul class="toc-list">' +
-      tocItems
+      '<section class="al-code-card" aria-label="Công thức và thuật toán cốt lõi">' +
+      '<div class="al-code-head">' +
+      '<span class="al-code-head-left">' +
+      '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2.2" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>' +
+      '<span>Công thức cốt lõi</span>' +
+      '</span>' +
+      '<span class="pill pill-muted">' + MR.escapeHTML(lesson.code) + '</span>' +
+      '</div>' +
+      '<div id="al-code-body" class="al-code-body has-focus">' +
+      codeLines
         .map(
-          (t) =>
-            '<li><a href="javascript:void(0)" data-scroll-to="' + t.id + '">' + MR.escapeHTML(t.title) + '</a></li>'
+          (line, li) =>
+            '<div class="al-code-line" data-code-ln="' + li + '">' +
+            '<span class="al-code-ln">' + (li + 1) + '</span>' +
+            '<span>' + MR.escapeHTML(line) + '</span>' +
+            '</div>'
         )
         .join('') +
-      '</ul>' +
+      '</div>' +
+      '</section>' +
+
+      '<section class="al-facts-card" aria-label="Thông số và tiến độ bài học">' +
+      '<div class="al-facts-head">' +
+      '<h3>Thông số bài học</h3>' +
+      '<span class="pill pill-muted tabular">' + steps.length + ' phần</span>' +
+      '</div>' +
+      '<div class="al-facts-list">' +
+      '<div class="al-fact-row is-active"><span>Mục lý thuyết</span><span class="al-fact-chip">' + lesson.sections.length + ' mục</span></div>' +
+      '<div class="al-fact-row"><span>Ví dụ từ tài liệu gốc</span><span class="al-fact-chip">' + lesson.examples.length + ' VD</span></div>' +
+      '<div class="al-fact-row"><span>Trạng thái hiện tại</span><span class="al-fact-chip">' + stInfo.text + '</span></div>' +
+      '</div>' +
+      '<div class="al-status-pills">' +
+      '<button type="button" class="btn btn-sm ' + (curStatus === 'not_started' ? 'btn-primary' : 'btn-secondary') + '" data-set-status="not_started">Chưa học</button>' +
+      '<button type="button" class="btn btn-sm ' + (curStatus === 'in_progress' ? 'btn-primary' : 'btn-secondary') + '" data-set-status="in_progress">Đang học</button>' +
+      '<button type="button" class="btn btn-sm ' + (curStatus === 'completed' ? 'btn-success' : 'btn-secondary') + '" data-set-status="completed">✓ Hoàn thành</button>' +
+      '</div>' +
+      '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft);">' +
+      toolButtonsHTML +
+      '<a class="btn btn-secondary btn-sm" href="' + (lesson.isCore ? '#/practice?lesson=' + lesson.id : '#/practice') + '">Bài tập ' + MR.escapeHTML(lesson.code) + '</a>' +
+      '</div>' +
+      '</section>' +
       '</aside>' +
       '</div>';
 
-    // Bind TOC smooth jump (avoid clobbering hash route!)
-    appContent.querySelectorAll('[data-scroll-to]').forEach((a) => {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        const target = document.getElementById(a.dataset.scrollTo);
-        if (target) target.scrollIntoView({ behavior: 'smooth' });
-      });
-    });
-
-    // Bind status buttons
-    appContent.querySelectorAll('[data-set-status]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        if (Store.getState().role === 'guest') {
-          window.alert('Bạn đang ở Chế độ Khách nên trạng thái không được lưu. Hãy đổi sang chế độ Sinh viên ở góc dưới thanh bên.');
-          return;
-        }
-        Store.setLessonStatus(lesson.id, btn.dataset.setStatus);
-        renderLessonDetail(lesson.id);
-      });
-    });
-
-    // Bind quick check
-    if (qc) {
+    // Bind Quick Check interactive widget (works in both Steps and Full modes)
+    function bindQuickCheck() {
+      if (!qc) return;
       const btnHint = document.getElementById('btn-qc-hint');
       const hintBox = document.getElementById('qc-hint-box');
       const btnCheck = document.getElementById('btn-qc-check');
       const fbBox = document.getElementById('qc-feedback');
+      if (!btnCheck || !btnHint) return;
 
       btnHint.addEventListener('click', () => {
         hintBox.hidden = !hintBox.hidden;
@@ -539,12 +879,201 @@
         if (opt && opt.correct) {
           fbBox.innerHTML =
             '<div class="callout callout-ok" style="margin:0;"><strong>Chính xác!</strong> ' + MR.escapeHTML(qc.explanation) + '</div>';
+          if (FX) {
+            FX.burst();
+            FX.toast('Chính xác!', 'success');
+          }
         } else {
           fbBox.innerHTML =
             '<div class="callout callout-err" style="margin:0;"><strong>Chưa đúng.</strong> ' + MR.escapeHTML(qc.explanation) + '</div>';
         }
       });
     }
+
+    // Bind Mode Toggle (Steps vs Full)
+    appContent.querySelectorAll('[data-read-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lessonReadMode = btn.dataset.readMode;
+        renderLessonDetail(lesson.id, activeStepIndex);
+      });
+    });
+
+    // Bind Status Buttons
+    appContent.querySelectorAll('[data-set-status]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (Store.getState().role === 'guest') {
+          if (FX) FX.toast('Chế độ Khách không lưu tiến độ — hãy chuyển sang Sinh viên.', 'error');
+          return;
+        }
+        Store.setLessonStatus(lesson.id, btn.dataset.setStatus);
+        if (btn.dataset.setStatus === 'completed' && FX) {
+          FX.burst();
+          FX.toast('Chúc mừng! Bạn đã hoàn thành ' + lesson.code + '.', 'success');
+        }
+        renderLessonDetail(lesson.id, activeStepIndex);
+      });
+    });
+
+    if (lessonReadMode === 'full') {
+      appContent.querySelectorAll('[data-scroll-to]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          e.preventDefault();
+          const target = document.getElementById(a.dataset.scrollTo);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+      bindQuickCheck();
+      return;
+    }
+
+    // Mount Isometric 3D Visual Stage inside Center Card
+    const l3dCanvas = document.getElementById('lesson-3d-canvas');
+    const l3dStats = document.getElementById('l3d-stats');
+    if (l3dCanvas && M3D) {
+      activeLesson3D = M3D.mount(l3dCanvas, {
+        scene: def3d.scene,
+        preset: def3d.preset,
+        autoRotate: true,
+        interactive: true,
+        onStats: (html) => {
+          if (l3dStats) l3dStats.innerHTML = html;
+        }
+      });
+
+      appContent.querySelectorAll('[data-l3d-scene]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sc = btn.dataset.l3dScene;
+          activeLesson3D.setScene(sc, sc === 'quadratic3d' ? 'spd' : 'default');
+          appContent.querySelectorAll('[data-l3d-scene]').forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+      document.getElementById('l3d-reset')?.addEventListener('click', () => activeLesson3D.resetView());
+    }
+
+    // Render Active Step in Right Rail & Horizontal Stepper (Algo Lab 4-way sync)
+    function syncActiveStep(direction) {
+      const st = steps[activeStepIndex];
+      const nextSt = activeStepIndex < steps.length - 1 ? steps[activeStepIndex + 1] : null;
+      const stepCard = document.getElementById('al-step-card');
+      const stepTrack = document.getElementById('al-step-track');
+      const stepCounter = document.getElementById('al-step-counter');
+      const prevArrow = document.getElementById('al-prev-arrow');
+      const nextArrow = document.getElementById('al-next-arrow');
+
+      if (stepCounter) {
+        stepCounter.textContent = 'Phần ' + (activeStepIndex + 1) + ' / ' + steps.length;
+        stepCounter.classList.remove('tick-up');
+        void stepCounter.offsetWidth;
+        stepCounter.classList.add('tick-up');
+      }
+      if (prevArrow) prevArrow.disabled = activeStepIndex === 0;
+      if (nextArrow) nextArrow.disabled = activeStepIndex === steps.length - 1;
+
+      // Update Stepper Track Circles
+      if (stepTrack) {
+        stepTrack.innerHTML = steps
+          .map((item, i) => {
+            const cls = i === activeStepIndex ? 'active' : i < activeStepIndex ? 'done' : '';
+            const conn = i < steps.length - 1
+              ? '<span class="al-step-connector' + (i < activeStepIndex ? ' done' : '') + '" aria-hidden="true"></span>'
+              : '';
+            return (
+              '<span class="al-step-node">' +
+              '<button type="button" class="al-step-circle ' + cls + '" data-jump-step="' + i + '" title="' + MR.escapeHTML(item.title) + '" aria-selected="' + (i === activeStepIndex) + '">' +
+              (i + 1) +
+              '</button>' +
+              conn +
+              '</span>'
+            );
+          })
+          .join('');
+
+        stepTrack.querySelectorAll('[data-jump-step]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetIdx = Number(btn.dataset.jumpStep);
+            const dir = targetIdx >= activeStepIndex ? 'next' : 'prev';
+            activeStepIndex = targetIdx;
+            syncActiveStep(dir);
+          });
+        });
+
+        const activeBtn = stepTrack.querySelector('.al-step-circle.active');
+        if (activeBtn && activeBtn.scrollIntoView) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+
+      // Highlight matching line in dark formula card
+      document.querySelectorAll('#al-code-body .al-code-line').forEach((lnEl) => {
+        lnEl.classList.toggle('is-focus', Number(lnEl.dataset.codeLn) === st.codeLine);
+      });
+
+      // Render Right Rail Step Explanation Card (100% verbatim section HTML!)
+      if (stepCard) {
+        const nextLabel = nextSt
+          ? 'Tiếp: ' + nextSt.title
+          : nextLes
+          ? 'Bài tiếp: ' + nextLes.code
+          : 'Sang Luyện tập';
+
+        stepCard.classList.remove('step-anim-next', 'step-anim-prev');
+        void stepCard.offsetWidth;
+        if (direction === 'next') stepCard.classList.add('step-anim-next');
+        else if (direction === 'prev') stepCard.classList.add('step-anim-prev');
+
+        stepCard.innerHTML =
+          '<div class="al-step-meta">' +
+          '<span class="al-step-label">PHẦN ' + (activeStepIndex + 1) + ' / ' + steps.length + '</span>' +
+          '<span class="al-step-tag">' + MR.escapeHTML(st.tag) + '</span>' +
+          '</div>' +
+          '<h2 class="al-step-title">' + MR.escapeHTML(st.title) + '</h2>' +
+          '<div class="al-step-body">' + st.html + '</div>' +
+          '<div class="al-step-nav is-mobile-pin">' +
+          '<button type="button" id="al-btn-back" class="btn btn-secondary btn-sm"' + (activeStepIndex === 0 ? ' disabled' : '') + '>← Trước</button>' +
+          '<button type="button" id="al-btn-next" class="btn btn-primary btn-sm" title="' + MR.escapeHTML(nextLabel) + '"><span class="al-btn-ellipsis">' + MR.escapeHTML(nextLabel) + '</span><span aria-hidden="true">→</span></button>' +
+          '</div>';
+
+        document.getElementById('al-btn-back')?.addEventListener('click', () => {
+          if (activeStepIndex > 0) {
+            activeStepIndex--;
+            syncActiveStep('prev');
+          }
+        });
+
+        document.getElementById('al-btn-next')?.addEventListener('click', () => {
+          if (activeStepIndex < steps.length - 1) {
+            activeStepIndex++;
+            syncActiveStep('next');
+          } else {
+            if (Store.getState().role !== 'guest') {
+              Store.setLessonStatus(lesson.id, 'completed');
+              if (FX) {
+                FX.burst();
+                FX.toast('Hoàn thành ' + lesson.code + '!', 'success');
+              }
+            }
+            window.location.hash = nextLes ? '#/lesson/' + nextLes.id : '#/practice';
+          }
+        });
+
+        if (st.isQuickCheck) bindQuickCheck();
+      }
+    }
+
+    document.getElementById('al-prev-arrow')?.addEventListener('click', () => {
+      if (activeStepIndex > 0) {
+        activeStepIndex--;
+        syncActiveStep('prev');
+      }
+    });
+    document.getElementById('al-next-arrow')?.addEventListener('click', () => {
+      if (activeStepIndex < steps.length - 1) {
+        activeStepIndex++;
+        syncActiveStep('next');
+      }
+    });
+
+    syncActiveStep();
   }
 
   /* =====================================================================
@@ -1963,6 +2492,10 @@
         if (isCorrect) {
           fbBox.innerHTML =
             '<div class="callout callout-ok" style="margin:0;"><strong>Chính xác!</strong> ' + q.solutionHTML + '</div>';
+          if (FX) {
+            FX.burst();
+            FX.toast('Chính xác! Đã lưu kết quả luyện tập.', 'success');
+          }
         } else {
           fbBox.innerHTML =
             '<div class="callout callout-err" style="margin:0;"><strong>Chưa chính xác.</strong> Hướng dẫn từng bước: ' + q.solutionHTML + '</div>';
@@ -1972,11 +2505,81 @@
   }
 
   /* =====================================================================
-     ROUTER & EVENTS
+     ROUTER, CMD+K SEARCH MODAL & KEYBOARD STEPPER
      ===================================================================== */
+  const searchModal = document.getElementById('search-modal');
+  const searchResultsList = document.getElementById('search-results-list');
+
+  function closeSearchModal() {
+    if (searchModal) searchModal.hidden = true;
+  }
+
+  function renderSearchHits(query) {
+    if (!searchResultsList) return;
+    const q = normalizeVN(String(query || '').trim());
+    const toolItems = [
+      { title: 'Công cụ: Phép chiếu & Bình phương tối thiểu', sub: 'Bài 9 · Hệ chuẩn tắc, cột trụ D & khớp parabol', href: '#/tools/projection', badge: 'Công cụ' },
+      { title: 'Công cụ: SVD & Giả nghịch đảo Moore–Penrose A⁺', sub: 'Bài 11 & 13 · 4 không gian cơ bản & 4 tiên đề', href: '#/tools/svd', badge: 'Công cụ' },
+      { title: 'Công cụ: Đối xứng, Cholesky & 5 Chuẩn ma trận', sub: 'Bài 10 · Xác định dương, LLᵀ & chuẩn phổ', href: '#/tools/symmetric', badge: 'Công cụ' },
+      { title: 'Ngân hàng 16 bài tập tự kiểm tra', sub: 'Trắc nghiệm & nhập số có gợi ý từng bước', href: '#/practice', badge: 'Luyện tập' }
+    ];
+
+    const lessonHits = LESSONS.filter((les) => {
+      if (!q) return true;
+      const hay = normalizeVN(les.code + ' ' + les.title + ' ' + les.summary + ' ' + les.keywords.join(' '));
+      return hay.includes(q);
+    }).map((les) => ({
+      title: les.code + ': ' + les.title,
+      sub: les.summary,
+      href: '#/lesson/' + les.id,
+      badge: les.isCore ? 'Trọng tâm' : 'Nền tảng'
+    }));
+
+    const toolHits = toolItems.filter((t) => !q || normalizeVN(t.title + ' ' + t.sub).includes(q));
+    const all = lessonHits.concat(toolHits);
+
+    searchResultsList.innerHTML = all.length
+      ? all
+          .map(
+            (item) =>
+              '<a class="al-search-hit" href="' + item.href + '">' +
+              '<div style="min-width:0;"><strong>' + MR.escapeHTML(item.title) + '</strong><span>' + MR.escapeHTML(item.sub) + '</span></div>' +
+              '<span class="pill pill-muted" style="flex-shrink:0;">' + MR.escapeHTML(item.badge) + '</span>' +
+              '</a>'
+          )
+          .join('')
+      : '<div style="padding:1.2rem; text-align:center; color:var(--ink-3); font-size:0.9rem;">Không tìm thấy bài giảng hoặc công cụ phù hợp.</div>';
+
+    searchResultsList.querySelectorAll('a').forEach((a) => {
+      a.addEventListener('click', closeSearchModal);
+    });
+  }
+
+  function openSearchModal() {
+    if (!searchModal) return;
+    searchModal.hidden = false;
+    renderSearchHits(searchInput ? searchInput.value : '');
+    setTimeout(() => searchInput && searchInput.focus(), 20);
+  }
+
+  document.getElementById('btn-open-search')?.addEventListener('click', openSearchModal);
+  document.getElementById('btn-close-search')?.addEventListener('click', closeSearchModal);
+  searchModal?.addEventListener('click', (e) => {
+    if (e.target === searchModal) closeSearchModal();
+  });
+
   function routeApp() {
     closeMobileSidebar();
-    const { path, segments, params } = parseRoute();
+    closeSearchModal();
+    if (activeOverview3D) {
+      activeOverview3D.destroy();
+      activeOverview3D = null;
+    }
+    if (activeLesson3D) {
+      activeLesson3D.destroy();
+      activeLesson3D = null;
+    }
+    const { segments, params } = parseRoute();
 
     if (segments[0] === 'lesson' && segments[1]) {
       renderLessonDetail(Number(segments[1]));
@@ -1996,30 +2599,45 @@
   }
 
   // Mobile sidebar toggles
-  menuBtn.addEventListener('click', () => {
+  menuBtn?.addEventListener('click', () => {
     if (sidebarEl.classList.contains('open')) closeMobileSidebar();
     else openMobileSidebar();
   });
-  document.getElementById('btn-sidebar-close').addEventListener('click', closeMobileSidebar);
-  overlayEl.addEventListener('click', closeMobileSidebar);
+  document.getElementById('btn-sidebar-close')?.addEventListener('click', closeMobileSidebar);
+  overlayEl?.addEventListener('click', closeMobileSidebar);
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 900) closeMobileSidebar();
+    if (window.innerWidth > 1259) closeMobileSidebar();
   });
+
   window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (searchModal && !searchModal.hidden) closeSearchModal();
+      else openSearchModal();
+      return;
+    }
     if (e.key === 'Escape') {
       closeMobileSidebar();
       closeRoleModal();
+      closeSearchModal();
+      return;
+    }
+    // ArrowLeft / ArrowRight step navigation when reading a lesson (outside form fields)
+    const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === 'ArrowRight') {
+      const nextBtn = document.getElementById('al-next-arrow');
+      if (nextBtn && !nextBtn.disabled) nextBtn.click();
+    } else if (e.key === 'ArrowLeft') {
+      const prevBtn = document.getElementById('al-prev-arrow');
+      if (prevBtn && !prevBtn.disabled) prevBtn.click();
     }
   });
 
-  // Global search box filters overview live
-  searchInput.addEventListener('input', () => {
+  // Search modal input live filter
+  searchInput?.addEventListener('input', () => {
     currentSearchQuery = searchInput.value;
-    if (parseRoute().path !== '/overview') {
-      window.location.hash = '#/overview';
-    } else {
-      renderOverview();
-    }
+    renderSearchHits(currentSearchQuery);
   });
 
   // Role modal

@@ -10,74 +10,120 @@
 <body class="app-body">
   <a class="skip-link" href="#app-content">Chuyển đến nội dung chính</a>
 
-  <div class="app-shell">
-    <!-- Left Navigation Sidebar -->
-    <aside id="app-sidebar" class="sidebar" aria-label="Điều hướng học tập">
-      <div class="sidebar-head">
-        <a class="sidebar-brand" href="index.html">
-          <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
-            <rect x="2" y="2" width="32" height="32" rx="9" fill="#132c4f" stroke="#22d3ee" stroke-width="1.6"/>
-            <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
-            <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Algo Lab 64px Tactile Top Header Bar -->
+  <header class="al-topbar">
+    <div class="al-topbar-left">
+      <button type="button" id="btn-menu-open" class="icon-circle-btn al-menu-btn" aria-expanded="false" aria-controls="app-sidebar" aria-label="Mở danh mục bài học">
+        ☰
+      </button>
+
+      <a class="al-brand" href="index.html" aria-label="MathHelp — Trang chủ">
+        <span class="al-brand-tile" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L21 8L12 13L3 8L12 3Z" fill="#f9f7f2" stroke="#2a2b2f" stroke-width="1.3"/>
+            <path d="M3 12.5L12 17.5L21 12.5" stroke="#e2705a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 16.5L12 21.5L21 16.5" stroke="#f7cec0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          <span>MathHelp</span>
+        </span>
+        <span class="al-wordmark">Math<mark>Help</mark></span>
+      </a>
+
+      <nav class="al-nav" aria-label="Điều hướng chính">
+        <a class="al-nav-link" data-top-tab="lesson" href="#/lesson/9">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Học bài</span>
         </a>
-        <button type="button" id="btn-sidebar-close" class="sidebar-close" aria-label="Đóng thanh bên">Đóng</button>
-      </div>
+        <a class="al-nav-link" data-top-tab="practice" href="#/practice">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Luyện tập</span>
+        </a>
+        <a class="al-nav-link" data-top-tab="tools" href="#/tools/projection">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 17L17 7M7 17h5M17 7v5"/></svg>
+          <span>Công cụ</span>
+        </a>
+        <a class="al-nav-link" data-top-tab="overview" href="#/overview">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>Tiến độ</span>
+        </a>
+      </nav>
+    </div>
 
-      <div class="sidebar-scroll">
-        <p class="side-group-title">Không gian chính</p>
-        <ul class="side-nav">
-          <li><a class="side-link" data-route="#/overview" href="#/overview">Tổng quan &amp; Tiến độ</a></li>
-          <li><a class="side-link" data-route="#/practice" href="#/practice">Bài tập &amp; Tự kiểm tra <span class="core-star">16</span></a></li>
-        </ul>
+    <div class="al-topbar-right">
+      <button type="button" id="btn-open-search" class="al-search-trigger" aria-haspopup="dialog" aria-label="Tìm bài học và công thức (Ctrl+K)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="al-search-placeholder">Tìm bài học, SVD, Cholesky...</span>
+        <kbd class="al-kbd">Ctrl K</kbd>
+      </button>
 
-        <p class="side-group-title">Công cụ tương tác</p>
-        <ul class="side-nav">
-          <li><a class="side-link" data-route="#/tools/projection" href="#/tools/projection">Phép chiếu &amp; Bình phương TT</a></li>
-          <li><a class="side-link" data-route="#/tools/svd" href="#/tools/svd">SVD &amp; Giả nghịch đảo A⁺</a></li>
-          <li><a class="side-link" data-route="#/tools/symmetric" href="#/tools/symmetric">Đối xứng, Cholesky &amp; Chuẩn</a></li>
-        </ul>
+      <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
+        <span class="theme-icon">☾</span>
+      </button>
+      <a class="icon-circle-btn" href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
+      <div class="nav-auth-slot" data-nav-auth-slot></div>
+    </div>
+  </header>
 
-        <p class="side-group-title">Trọng tâm (Bài 9, 10, 11, 13)</p>
-        <ul id="side-core-lessons" class="side-nav"></ul>
+  <!-- Hidden breadcrumb & sync pill hooks preserved for JS continuity -->
+  <div id="app-breadcrumb" class="sr-only">MathHelp / Tổng quan</div>
+  <span id="sync-status-pill" class="sr-only">Lưu cục bộ</span>
 
-        <p class="side-group-title">Nền tảng (Bài 1–8, 12)</p>
-        <ul id="side-foundation-lessons" class="side-nav"></ul>
-      </div>
-
-      <div class="sidebar-foot">
-        <div class="user-mini">
-          <strong id="side-role-name">Sinh viên (Demo cục bộ)</strong>
-          <span id="side-progress-mini">0 / 13 bài hoàn thành</span>
+  <!-- Algo Lab Workspace Shell -->
+  <div class="al-shell">
+    <!-- Left Course Folder-Tree Sidebar -->
+    <aside id="app-sidebar" class="al-sidebar" aria-label="Danh mục học phần">
+      <div class="al-side-head">
+        <div class="al-side-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
+          <span>Học phần</span>
         </div>
-        <button type="button" id="btn-app-role-modal" class="btn btn-ghost-dark btn-sm">Đổi vai trò</button>
+        <div style="display:flex; align-items:center; gap:0.45rem;">
+          <span class="al-side-count tabular">13 bài</span>
+          <button type="button" id="btn-sidebar-close" class="al-side-close" aria-label="Đóng danh mục">✕</button>
+        </div>
+      </div>
+
+      <div class="al-side-scroll" id="sidebar-tree-root">
+        <!-- Populated dynamically as Algo Lab collapsible folder tree -->
+      </div>
+
+      <!-- Bottom Pinned Progress Pill (Algo Lab Signature) -->
+      <div class="al-side-foot">
+        <a class="al-progress-pill" href="#/overview" title="Xem bảng tiến độ chi tiết">
+          <div class="al-progress-row">
+            <span>Tiến độ</span>
+            <strong id="side-progress-mini" class="tabular">0 / 13</strong>
+          </div>
+          <div class="al-progress-track">
+            <div id="side-progress-bar" class="al-progress-fill" style="width:0%;"></div>
+          </div>
+        </a>
+
+        <div class="al-side-role-row">
+          <div class="al-side-user">
+            <span class="mini-avatar" data-sidebar-user-avatar>◈</span>
+            <strong id="side-role-name">Sinh viên (Demo cục bộ)</strong>
+          </div>
+          <button type="button" id="btn-app-role-modal" class="al-mini-text-btn">Đổi vai trò</button>
+        </div>
       </div>
     </aside>
 
     <div id="sidebar-overlay" class="sidebar-overlay"></div>
 
-    <!-- Main Workspace Column -->
-    <div class="app-main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button type="button" id="btn-menu-open" class="menu-btn" aria-expanded="false" aria-controls="app-sidebar">
-            ☰ Danh mục
-          </button>
-          <div id="app-breadcrumb" class="breadcrumb">MathHelp / <strong>Tổng quan</strong></div>
-        </div>
+    <!-- Main Dynamic Workspace Column -->
+    <main id="app-content" class="al-main" tabindex="-1"></main>
+  </div>
 
-        <div class="topbar-right">
-          <div class="search-box">
-            <label class="sr-only" for="global-search">Tìm bài học theo tên hoặc từ khóa</label>
-            <input id="global-search" class="input" type="search" placeholder="Tìm bài học, SVD, Cholesky..." autocomplete="off">
-          </div>
-          <span id="sync-status-pill" class="pill pill-emerald">Lưu cục bộ</span>
-          <a class="btn btn-secondary btn-sm" href="index.html">Trang chủ</a>
-        </div>
-      </header>
-
-      <main id="app-content" class="app-content" tabindex="-1"></main>
+  <!-- Cmd+K / Ctrl+K Quick Search Modal (Algo Lab Pattern) -->
+  <div id="search-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="search-modal-title" hidden>
+    <div class="modal-dialog al-search-dialog">
+      <div class="al-search-input-row">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <label id="search-modal-title" class="sr-only" for="global-search">Tìm kiếm bài giảng, định lý và công cụ</label>
+        <input id="global-search" type="search" placeholder="Tìm bài giảng, phép chiếu, SVD, Cholesky, giả nghịch đảo..." autocomplete="off">
+        <button type="button" id="btn-close-search" class="modal-close" aria-label="Đóng tìm kiếm">×</button>
+      </div>
+      <div id="search-results-list" class="al-search-results"></div>
     </div>
   </div>
 
@@ -86,7 +132,7 @@
     <div class="modal-dialog">
       <div class="modal-head">
         <div>
-          <span class="pill pill-amber" style="margin-bottom:0.35rem;">Chế độ Demo cục bộ · Không đăng nhập thật</span>
+          <span class="pill pill-primary" style="margin-bottom:0.35rem;">Chế độ Demo cục bộ · localStorage</span>
           <h2 id="app-role-title" style="font-size:1.25rem; margin:0;">Chuyển chế độ trải nghiệm</h2>
         </div>
         <button type="button" id="btn-app-role-close" class="modal-close" aria-label="Đóng hộp thoại">×</button>
@@ -94,7 +140,7 @@
       <p style="font-size:0.9rem; color:var(--text-muted);">
         Dữ liệu tiến độ chỉ lưu tại <span class="math-mono">localStorage</span> của trình duyệt hiện tại, không gửi đi hay yêu cầu mật khẩu.
       </p>
-      <div style="display:grid; gap:0.65rem; margin:1rem 0;">
+      <div style="display:grid; gap:0.6rem; margin:1rem 0;">
         <button type="button" class="btn btn-secondary" style="justify-content:flex-start; text-align:left;" data-app-role="student">
           <strong>Sinh viên (Demo cục bộ)</strong> — Lưu tiến độ bài học &amp; điểm luyện tập
         </button>
@@ -105,7 +151,8 @@
           <strong>Giảng viên (Xem trước)</strong> — Nổi bật ghi chú đối chiếu tài liệu trên đầu bài
         </button>
       </div>
-      <div style="display:flex; justify-content:flex-end;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+        <a class="btn btn-secondary btn-sm" href="login.html">Đăng nhập / Tạo tài khoản</a>
         <button type="button" id="btn-app-role-close-2" class="btn btn-primary btn-sm">Xong</button>
       </div>
     </div>
@@ -114,6 +161,8 @@
   <script src="js/math-render.js"></script>
   <script src="js/math-engine.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/models-3d.js"></script>
   <script src="js/data-lessons.js"></script>
   <script src="js/data-quizzes.js"></script>
   <script src="js/app.js"></script>

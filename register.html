@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký — MathHelp Đại số tuyến tính</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/auth-settings.css">
+</head>
+<body class="auth-body" data-auth-page="register">
+  <div class="auth-shell">
+    <!-- Left 3D Visual Showcase Pane -->
+    <aside class="auth-visual-pane" aria-label="Không gian trực quan 3D MathHelp">
+      <img class="auth-bg-photo" src="assets/images/auth-3d-backdrop.jpg" alt="" aria-hidden="true">
+      <div class="auth-visual-scrim" aria-hidden="true"></div>
+      <canvas class="hero-ambient-canvas" data-ambient-particles aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;"></canvas>
+
+      <div class="auth-visual-top">
+        <a class="auth-brand-light" href="index.html">
+          <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="9" fill="#0c1d36" stroke="#22d3ee" stroke-width="1.5"/>
+            <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+          <span>MathHelp</span>
+        </a>
+      </div>
+
+      <div class="auth-visual-mid">
+        <div class="auth-3d-widget tilt-3d">
+          <canvas id="auth-3d-canvas" role="img" aria-label="Mô hình 3D biến dạng elipxoit SVD xoay trực tiếp"></canvas>
+          <div class="auth-3d-caption">
+            <span>✦ Elipxoit SVD A = UΣVᵀ</span>
+            <span>Tương tác 3D</span>
+          </div>
+        </div>
+
+        <div class="auth-visual-copy">
+          <h2>Đăng ký nhanh chỉ trong 30 giây</h2>
+          <p>Khởi tạo tài khoản học tập cá nhân ngay trên trình duyệt để theo dõi chương đã học, điểm tự kiểm tra và đồng bộ chủ đề giao diện yêu thích.</p>
+        </div>
+      </div>
+
+      <div class="auth-visual-bottom">
+        <div class="auth-highlights">
+          <div class="auth-hl-tile">
+            <strong>3 Công cụ</strong>
+            <span>Phép chiếu · SVD · Cholesky</span>
+          </div>
+          <div class="auth-hl-tile">
+            <strong>16 Bài tập</strong>
+            <span>Gợi ý &amp; lời giải chi tiết</span>
+          </div>
+          <div class="auth-hl-tile">
+            <strong>Riêng tư</strong>
+            <span>Không gửi dữ liệu ra ngoài</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Quick Register Form Pane -->
+    <main class="auth-form-pane">
+      <header class="auth-topbar">
+        <a class="btn btn-secondary btn-sm" href="index.html">← Về trang chủ</a>
+        <div class="auth-topbar-actions">
+          <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
+            <span class="theme-icon">☾</span>
+          </button>
+          <a class="icon-circle-btn" href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
+        </div>
+      </header>
+
+      <div class="auth-card-wrap">
+        <div class="auth-card">
+          <nav class="auth-tabs-nav" aria-label="Chuyển đổi trang tài khoản">
+            <a class="auth-tab-link" href="login.html">Đăng nhập</a>
+            <a class="auth-tab-link active" href="register.html">Đăng ký</a>
+            <a class="auth-tab-link" href="create-account.html">Tạo tài khoản</a>
+          </nav>
+
+          <span class="pill pill-emerald" style="margin-bottom:0.6rem;">Miễn phí · Lưu cục bộ trên trình duyệt</span>
+          <h1>Đăng ký tài khoản nhanh</h1>
+          <p class="auth-subtitle">Hoặc dùng <a href="create-account.html" style="font-weight:700;">trình tạo tài khoản 3 bước</a> nếu bạn muốn chọn avatar 3D và lộ trình chương ngay lúc tạo.</p>
+
+          <form id="register-form" novalidate>
+            <div class="field-group">
+              <label for="reg-name">Họ và tên hiển thị</label>
+              <input id="reg-name" class="input" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required>
+            </div>
+
+            <div class="field-group">
+              <label for="reg-email">Địa chỉ Email</label>
+              <input id="reg-email" class="input" type="email" placeholder="minhanh@example.edu.vn" autocomplete="email" required>
+            </div>
+
+            <div class="field-group">
+              <label for="reg-role">Vai trò sử dụng</label>
+              <select id="reg-role" class="select">
+                <option value="student">Sinh viên tự học (Lưu tiến độ &amp; điểm bài tập)</option>
+                <option value="instructor">Giảng viên (Ưu tiên mục đối chiếu slide gốc)</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label for="reg-pw">Mật khẩu (tối thiểu 6 ký tự)</label>
+              <div class="password-wrap">
+                <input id="reg-pw" class="input" type="password" placeholder="Tạo mật khẩu dễ nhớ" autocomplete="new-password" required>
+                <button type="button" class="pw-toggle-btn" data-toggle-pw="reg-pw">Hiện</button>
+              </div>
+              <div class="pw-meter-bar" aria-hidden="true">
+                <div id="reg-pw-fill" class="pw-meter-fill"></div>
+              </div>
+              <div id="reg-pw-text" class="pw-meter-text">Nhập mật khẩu để kiểm tra độ mạnh</div>
+            </div>
+
+            <div class="field-group">
+              <label for="reg-pw2">Xác nhận mật khẩu</label>
+              <div class="password-wrap">
+                <input id="reg-pw2" class="input" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required>
+                <button type="button" class="pw-toggle-btn" data-toggle-pw="reg-pw2">Hiện</button>
+              </div>
+            </div>
+
+            <label style="display:flex; align-items:flex-start; gap:0.5rem; font-size:0.84rem; color:var(--text-secondary); margin-bottom:1rem; cursor:pointer;">
+              <input id="reg-agree" type="checkbox" checked style="margin-top:0.2rem; accent-color:var(--primary);">
+              <span>Tôi hiểu đây là ứng dụng web tĩnh: thông tin tài khoản và tiến độ học chỉ lưu cục bộ trong <span class="math-mono">localStorage</span> của trình duyệt này.</span>
+            </label>
+
+            <div id="register-feedback" role="status" aria-live="polite" style="margin-bottom:0.85rem;"></div>
+
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Hoàn tất đăng ký →</button>
+          </form>
+
+          <p style="margin:1.2rem 0 0; text-align:center; font-size:0.88rem; color:var(--text-muted);">
+            Đã có tài khoản? <a href="login.html" style="font-weight:700;">Đăng nhập ngay</a>
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/models-3d.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

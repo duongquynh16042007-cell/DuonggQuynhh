@@ -14,17 +14,15 @@
   <header class="site-header">
     <div class="container nav-bar">
       <a class="brand" href="#gioi-thieu" aria-label="MathHelp — Trang chủ">
-        <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">
-          <rect x="2" y="2" width="32" height="32" rx="9" fill="#0c1d36"/>
-          <path d="M8 26H28M8 26V8" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
-          <path d="M17 9L21 20" stroke="#fb7185" stroke-width="1.8" stroke-dasharray="2.5 2.5"/>
-          <circle cx="25" cy="18" r="2.5" fill="#22d3ee"/>
-          <circle cx="17" cy="9" r="2.5" fill="#f59e0b"/>
-        </svg>
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L21 8L12 13L3 8L12 3Z" fill="#f9f7f2" stroke="#2a2b2f" stroke-width="1.3"/>
+            <path d="M3 12.5L12 17.5L21 12.5" stroke="#e2705a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 16.5L12 21.5L21 16.5" stroke="#f7cec0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
         <span>
-          MathHelp
+          <span class="al-wordmark">Math<mark>Help</mark></span>
           <span class="brand-sub">Đại số tuyến tính trực quan</span>
         </span>
       </a>
@@ -36,6 +34,7 @@
       <nav aria-label="Điều hướng chính">
         <ul id="nav-links" class="nav-links">
           <li><a href="#gioi-thieu">Giới thiệu</a></li>
+          <li><a href="#mo-hinh-3d">Mô hình 3D</a></li>
           <li><a href="#tinh-nang">Tính năng</a></li>
           <li><a href="#lo-trinh">Lộ trình</a></li>
           <li><a href="#cong-cu">Công cụ</a></li>
@@ -45,10 +44,14 @@
       </nav>
 
       <div class="nav-actions">
-        <button type="button" id="btn-open-role-modal" class="role-chip" aria-haspopup="dialog">
-          Sinh viên (Demo cục bộ)
+        <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
+          <span class="theme-icon">☾</span>
         </button>
-        <a class="btn btn-primary btn-sm" href="app.html#/overview">Bắt đầu học</a>
+        <a class="icon-circle-btn" href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
+        <div class="nav-auth-slot" data-nav-auth-slot>
+          <a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>
+          <a class="btn btn-primary btn-sm nav-auth-btn" href="create-account.html">Tạo tài khoản</a>
+        </div>
       </div>
     </div>
   </header>
@@ -56,12 +59,14 @@
   <main id="main-content">
     <!-- Hero + Live Interactive Preview -->
     <section id="gioi-thieu" class="hero">
+      <canvas class="hero-ambient-canvas" data-ambient-particles aria-hidden="true"></canvas>
+      <div class="hero-orb hero-orb-1" aria-hidden="true"></div>
+      <div class="hero-orb hero-orb-2" aria-hidden="true"></div>
+
       <div class="container hero-grid">
         <div>
           <span class="hero-badge">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <circle cx="8" cy="8" r="6"/>
-            </svg>
+            <span class="hero-badge-dot" aria-hidden="true"></span>
             Học phần Đại số tuyến tính · Trọng tâm Bài 9, 10, 11, 13
           </span>
           <h1>Hiểu bản chất <span class="hl">Đại số tuyến tính</span> qua mô phỏng và công cụ tính thật</h1>
@@ -70,43 +75,57 @@
           </p>
 
           <div class="hero-ctas">
-            <a class="btn btn-accent btn-lg" href="app.html#/lesson/9">Khám phá bài học</a>
-            <a class="btn btn-ghost-dark btn-lg" href="app.html#/tools/projection">Thử công cụ tương tác</a>
+            <a class="btn btn-accent" href="app.html#/lesson/9">Khám phá bài học</a>
+            <a class="btn btn-ghost-dark" href="app.html#/tools/projection">Thử công cụ tương tác</a>
+            <a class="btn btn-ghost-dark" href="#mo-hinh-3d">Mô hình 3D động ↓</a>
+          </div>
+
+          <!-- Sharp 3D Artwork Preview Strip -->
+          <div class="hero-3d-banner">
+            <img class="hero-3d-thumb" src="assets/images/hero-3d-crystal.jpg" alt="Hình ảnh 3D minh họa mặt phẳng tọa độ, vector và phép chiếu vuông góc trong không gian">
+            <div class="hero-3d-banner-copy">
+              <strong>Không gian trực quan 3D thời gian thực</strong>
+              <span>Kéo xoay mô hình phép chiếu trong ℝ³, biến dạng hình cầu SVD thành elipxoit và mặt bậc hai dạng toàn phương ngay trên trình duyệt.</span>
+            </div>
           </div>
 
           <div class="hero-stats" aria-label="Phạm vi nội dung hiện có trên website">
             <div class="hero-stat">
-              <strong>13 Bài</strong>
+              <strong data-count-to="13" data-count-suffix=" Bài">13 Bài</strong>
               <span>Biên soạn từ tài liệu gốc</span>
             </div>
             <div class="hero-stat">
-              <strong>3 Công cụ</strong>
+              <strong data-count-to="3" data-count-suffix=" Công cụ">3 Công cụ</strong>
               <span>Tính toán &amp; kiểm tra lỗi thật</span>
             </div>
             <div class="hero-stat">
-              <strong>16 Bài tập</strong>
+              <strong data-count-to="16" data-count-suffix=" Bài tập">16 Bài tập</strong>
               <span>Gợi ý từng bước &amp; lưu tiến độ</span>
             </div>
           </div>
         </div>
 
-        <!-- Quick Interactive Preview Widget -->
+        <!-- Quick Interactive Preview Widget (2D Projection, 2x2 SVD, and Live 3D Orbit) -->
         <div id="trai-nghiem" class="preview-card" aria-label="Khu vực trải nghiệm nhanh">
           <div class="preview-top">
             <div class="preview-tabs" role="tablist" aria-label="Chế độ xem thử mô phỏng">
               <button type="button" class="preview-tab active" role="tab" aria-selected="true" data-preview-mode="projection">
-                Phép chiếu vuông góc (Bài 9)
+                Phép chiếu (Bài 9)
               </button>
               <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview-mode="svd">
-                Biến đổi &amp; SVD 2×2 (Bài 11)
+                SVD 2×2 (Bài 11)
+              </button>
+              <button type="button" class="preview-tab" role="tab" aria-selected="false" data-preview-mode="model3d">
+                Mô hình 3D ✦
               </button>
             </div>
-            <span style="font-size:0.78rem; color:#94a3b8;">Kéo điểm b hoặc thanh trượt</span>
+            <span id="hero-preview-hint" style="font-size:0.76rem; color:var(--ink-3);">Kéo điểm b hoặc thanh trượt</span>
           </div>
 
           <div class="preview-stage">
             <div class="preview-canvas-wrap">
               <canvas id="hero-canvas" role="img" aria-label="Biểu đồ hình học tuyến tính tương tác hiển thị phép chiếu vuông góc hoặc ảnh đường tròn đơn vị qua ma trận 2 nhân 2"></canvas>
+              <canvas id="hero-3d-canvas" hidden role="img" aria-label="Mô hình 3D xoay tương tác phép chiếu vuông góc và elipxoit SVD"></canvas>
             </div>
 
             <div id="hero-legend" class="preview-legend"></div>
@@ -137,6 +156,15 @@
               </div>
             </div>
 
+            <!-- Controls for Hero 3D mode -->
+            <div id="controls-3d" class="preview-controls" hidden>
+              <div class="preset-row" role="group" aria-label="Chọn mô hình 3D hiển thị nhanh">
+                <button type="button" class="mini-pill-btn active" data-hero3d-scene="projection3d">Phép chiếu ℝ³ (Bài 9)</button>
+                <button type="button" class="mini-pill-btn" data-hero3d-scene="svd3d">Elipxoit SVD 3D (Bài 11)</button>
+                <button type="button" class="mini-pill-btn" data-hero3d-scene="quadratic3d">Mặt toàn phương (Bài 10)</button>
+              </div>
+            </div>
+
             <div class="preview-footer">
               <div id="hero-readout" class="preview-readout" aria-live="polite"></div>
               <a id="hero-tool-link" class="btn btn-primary btn-sm" href="app.html#/tools/projection">Mở công cụ đầy đủ →</a>
@@ -146,17 +174,81 @@
       </div>
     </section>
 
+    <!-- Interactive 3D Linear Algebra Studio Section -->
+    <section id="mo-hinh-3d" class="studio-3d-section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Mô hình 3D động thời gian thực</span>
+          <h2>Xoay &amp; quan sát hình học Đại số tuyến tính trong không gian 3D</h2>
+          <p>Kéo trực tiếp trên khung 3D để đổi góc nhìn, phóng to/thu nhỏ hoặc chuyển đổi giữa 3 chủ đề trọng tâm Bài 9, Bài 10 và Bài 11–13.</p>
+        </div>
+
+        <div class="studio-3d-grid reveal delay-1">
+          <div class="studio-viewport-card">
+            <div class="studio-canvas-stage">
+              <canvas id="studio-3d-canvas" role="img" aria-label="Khung mô hình 3D tương tác hiển thị phép chiếu vuông góc, elipxoit SVD và mặt bậc hai dạng toàn phương"></canvas>
+              <div class="studio-hud-top">
+                <span id="studio-scene-tag" class="studio-hud-badge">✦ Kéo chuột / chạm để xoay 3D</span>
+                <div class="studio-hud-controls">
+                  <button type="button" id="studio-zoom-in" class="studio-mini-btn" title="Phóng to">+</button>
+                  <button type="button" id="studio-zoom-out" class="studio-mini-btn" title="Thu nhỏ">−</button>
+                  <button type="button" id="studio-reset-cam" class="studio-mini-btn">Đặt lại góc</button>
+                </div>
+              </div>
+            </div>
+            <div class="studio-hud-bottom">
+              <div id="studio-3d-stats">Đang khởi tạo mô hình 3D...</div>
+              <a id="studio-open-tool" class="btn btn-accent btn-sm" href="app.html#/tools/projection">Mở máy tính tương ứng →</a>
+            </div>
+          </div>
+
+          <div class="studio-side-panel">
+            <button type="button" class="studio-scene-btn active" data-studio-scene="projection3d">
+              <img class="studio-scene-thumb" src="assets/images/tool-projection-3d.jpg" alt="Hình 3D phép chiếu vuông góc lên mặt phẳng">
+              <div>
+                <strong>1. Phép chiếu vuông góc trong ℝ³ (Bài 9)</strong>
+                <span>Quan sát vector b chiếu thẳng góc xuống mặt phẳng cột C(A), tạo hình chiếu p = Ax̂ và sai số trực giao e ⊥ C(A).</span>
+              </div>
+            </button>
+
+            <button type="button" class="studio-scene-btn" data-studio-scene="svd3d">
+              <img class="studio-scene-thumb" src="assets/images/tool-svd-3d.jpg" alt="Hình 3D biến dạng hình cầu đơn vị thành elipxoit SVD">
+              <div>
+                <strong>2. Hình cầu đơn vị → Elipxoit SVD (Bài 11 &amp; 13)</strong>
+                <span>Xem quá trình ma trận A = UΣVᵀ biến dạng mặt cầu S² thành elipxoit dọc 3 trục kỳ dị σ₁u₁, σ₂u₂, σ₃u₃.</span>
+              </div>
+            </button>
+
+            <button type="button" class="studio-scene-btn" data-studio-scene="quadratic3d">
+              <img class="studio-scene-thumb" src="assets/images/tool-symmetric-3d.jpg" alt="Hình 3D mặt paraboloid dạng toàn phương xác định dương">
+              <div>
+                <strong>3. Mặt bậc hai z = xᵀAx (Bài 10)</strong>
+                <span>Phân biệt trực quan paraboloid lồi (xác định dương), mặt yên ngựa (không xác định dấu) và máng phẳng (nửa XĐD).</span>
+              </div>
+            </button>
+
+            <div id="studio-subpresets" class="studio-subpresets">
+              <label id="studio-preset-label">Tùy chỉnh trạng thái mô hình</label>
+              <div id="studio-preset-buttons" class="preset-row">
+                <span style="font-size:0.82rem; color:#94a3b8;">Vector b đang chuyển động mượt quanh không gian cột C(A) — kéo trên canvas để xoay góc nhìn 360°.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Feature Blocks (2x2) -->
     <section id="tinh-nang" class="section section-white">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="eyebrow">Thiết kế cho tự học hiệu quả</span>
           <h2>Mọi thứ cần thiết để hiểu sâu thay vì học thuộc lòng</h2>
           <p>Kết nối chặt chẽ giữa định lý trong bài giảng, công cụ tính từng bước và bài tập phản hồi tức thì.</p>
         </div>
 
         <div class="features-grid">
-          <article class="card feature-card">
+          <article class="card feature-card tilt-3d reveal delay-1">
             <div class="icon-badge" style="background: var(--primary-soft); color: var(--primary);" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
@@ -169,7 +261,7 @@
             </div>
           </article>
 
-          <article class="card feature-card">
+          <article class="card feature-card tilt-3d reveal delay-2">
             <div class="icon-badge" style="background: var(--cyan-soft); color: var(--cyan);" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <rect x="3" y="3" width="18" height="18" rx="3"/>
@@ -182,7 +274,7 @@
             </div>
           </article>
 
-          <article class="card feature-card">
+          <article class="card feature-card tilt-3d reveal delay-3">
             <div class="icon-badge" style="background: var(--violet-soft); color: var(--violet);" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M9 11l3 3L22 4"/>
@@ -195,7 +287,7 @@
             </div>
           </article>
 
-          <article class="card feature-card">
+          <article class="card feature-card tilt-3d reveal delay-4">
             <div class="icon-badge" style="background: var(--emerald-soft); color: var(--emerald);" aria-hidden="true">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <circle cx="12" cy="12" r="9"/>
@@ -214,91 +306,111 @@
     <!-- Curriculum Roadmap -->
     <section id="lo-trinh" class="section">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="eyebrow">Lộ trình học phần</span>
           <h2>Danh mục 13 bài giảng Đại số tuyến tính</h2>
           <p>Trọng tâm thực hành nằm ở 4 chương nâng cao (Bài 9, 10, 11, 13), kết nối liền mạch với nền tảng Bài 1–8 và Bài 12 từ bộ tài liệu môn học.</p>
         </div>
 
-        <div class="roadmap-toolbar">
+        <div class="roadmap-toolbar reveal">
           <div class="filter-pills" role="group" aria-label="Lọc danh sách bài học">
             <button type="button" class="filter-pill active" data-filter="core">Trọng tâm (Bài 9, 10, 11, 13)</button>
             <button type="button" class="filter-pill" data-filter="all">Tất cả 13 bài</button>
             <button type="button" class="filter-pill" data-filter="foundation">Nền tảng (Bài 1–8, 12)</button>
           </div>
-          <div id="landing-progress-pill" class="roadmap-progress-pill">Tiến độ: 0 / 13 bài hoàn thành</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.55rem;">
+            <button type="button" id="btn-open-role-modal" class="role-chip" aria-haspopup="dialog">
+              Sinh viên (Demo cục bộ)
+            </button>
+            <div id="landing-progress-pill" class="roadmap-progress-pill">Tiến độ: 0 / 13 bài hoàn thành</div>
+          </div>
         </div>
 
         <div id="curriculum-grid" class="curriculum-grid"></div>
       </div>
     </section>
 
-    <!-- Tools Showcase -->
+    <!-- Tools Showcase with Sharp 3D Artwork Banners -->
     <section id="cong-cu" class="section section-white">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="eyebrow">Phòng thí nghiệm tính toán</span>
           <h2>Ba công cụ tương tác bám sát tài liệu môn học</h2>
           <p>Mỗi công cụ đều kiểm tra đầu vào hợp lệ, ghi rõ giới hạn kích thước và giải thích bước tính tương ứng với định lý trong bài học.</p>
         </div>
 
         <div class="tools-grid">
-          <article class="card tool-card">
-            <span class="pill pill-emerald" style="align-self:flex-start;">Bài 9 · Phép chiếu &amp; LS</span>
-            <h3>Phép chiếu &amp; Bình phương tối thiểu</h3>
-            <p style="font-size:0.92rem; color:var(--text-muted);">
-              Giải hệ chuẩn tắc AᵀAx̂ = Aᵀb, minh họa vector b, hình chiếu p và sai số e = b − p, đồng thời khớp đường thẳng / parabol gần nhất tập điểm dữ liệu.
-            </p>
-            <ul>
-              <li>Hỗ trợ ma trận cỡ 2×1 đến 4×3 và 3–8 điểm khớp đa thức.</li>
-              <li>Tự phát hiện thiếu hạng cột r(A) &lt; n, tách ma trận cột trụ D thay vì nghịch đảo AᵀA.</li>
-              <li>Tích hợp sẵn Ví dụ 1, Ví dụ 2 và Parabol từ 9.pdf.</li>
-            </ul>
-            <a class="btn btn-primary btn-sm" href="app.html#/tools/projection">Mở công cụ Phép chiếu</a>
+          <article class="card tool-card tilt-3d reveal delay-1">
+            <div class="tool-art-wrap">
+              <img class="tool-art-img" src="assets/images/tool-projection-3d.jpg" alt="Hình ảnh 3D minh họa phép chiếu vuông góc và sai số bình phương tối thiểu">
+              <span class="pill pill-emerald tool-art-badge">Bài 9 · Phép chiếu &amp; LS</span>
+            </div>
+            <div class="tool-card-body">
+              <h3>Phép chiếu &amp; Bình phương tối thiểu</h3>
+              <p style="font-size:0.92rem; color:var(--text-muted); margin:0;">
+                Giải hệ chuẩn tắc AᵀAx̂ = Aᵀb, minh họa vector b, hình chiếu p và sai số e = b − p, đồng thời khớp đường thẳng / parabol gần nhất tập điểm dữ liệu.
+              </p>
+              <ul>
+                <li>Hỗ trợ ma trận cỡ 2×1 đến 4×3 và 3–8 điểm khớp đa thức.</li>
+                <li>Tự phát hiện thiếu hạng cột r(A) &lt; n, tách ma trận cột trụ D thay vì nghịch đảo AᵀA.</li>
+                <li>Tích hợp sẵn Ví dụ 1, Ví dụ 2 và Parabol từ 9.pdf.</li>
+              </ul>
+              <a class="btn btn-primary btn-sm" href="app.html#/tools/projection">Mở công cụ Phép chiếu</a>
+            </div>
           </article>
 
-          <article class="card tool-card">
-            <span class="pill pill-violet" style="align-self:flex-start;">Bài 11 &amp; 13 · SVD &amp; A⁺</span>
-            <h3>Khám phá SVD &amp; Giả nghịch đảo A⁺</h3>
-            <p style="font-size:0.92rem; color:var(--text-muted);">
-              Phân tích A = UΣVᵀ bằng thuật toán Jacobi ổn định, hiển thị 4 cơ sở trực chuẩn và tính ma trận giả nghịch đảo Moore–Penrose A⁺ = VΣ⁺Uᵀ.
-            </p>
-            <ul>
-              <li>Hỗ trợ ma trận thực cỡ 2×2, 2×3, 3×2, 3×3.</li>
-              <li>Kiểm chứng trực tiếp sai số ||A − UΣVᵀ||_F và cả 4 tiên đề Moore–Penrose.</li>
-              <li>Vẽ ảnh đường tròn đơn vị thành elip 2D cùng trục σ₁u₁, σ₂u₂.</li>
-            </ul>
-            <a class="btn btn-primary btn-sm" href="app.html#/tools/svd">Mở công cụ SVD &amp; A⁺</a>
+          <article class="card tool-card tilt-3d reveal delay-2">
+            <div class="tool-art-wrap">
+              <img class="tool-art-img" src="assets/images/tool-svd-3d.jpg" alt="Hình ảnh 3D minh họa elipxoit phân tích giá trị kỳ dị SVD">
+              <span class="pill pill-violet tool-art-badge">Bài 11 &amp; 13 · SVD &amp; A⁺</span>
+            </div>
+            <div class="tool-card-body">
+              <h3>Khám phá SVD &amp; Giả nghịch đảo A⁺</h3>
+              <p style="font-size:0.92rem; color:var(--text-muted); margin:0;">
+                Phân tích A = UΣVᵀ bằng thuật toán Jacobi ổn định, hiển thị 4 cơ sở trực chuẩn và tính ma trận giả nghịch đảo Moore–Penrose A⁺ = VΣ⁺Uᵀ.
+              </p>
+              <ul>
+                <li>Hỗ trợ ma trận thực cỡ 2×2, 2×3, 3×2, 3×3.</li>
+                <li>Kiểm chứng trực tiếp sai số ||A − UΣVᵀ||_F và cả 4 tiên đề Moore–Penrose.</li>
+                <li>Vẽ ảnh đường tròn đơn vị thành elip 2D cùng trục σ₁u₁, σ₂u₂.</li>
+              </ul>
+              <a class="btn btn-primary btn-sm" href="app.html#/tools/svd">Mở công cụ SVD &amp; A⁺</a>
+            </div>
           </article>
 
-          <article class="card tool-card">
-            <span class="pill pill-cyan" style="align-self:flex-start;">Bài 10 · XĐD &amp; Chuẩn</span>
-            <h3>Ma trận đối xứng, Cholesky &amp; Chuẩn</h3>
-            <p style="font-size:0.92rem; color:var(--text-muted);">
-              Phân loại xác định dương/âm qua dạng toàn phương, định thức con chính, trụ Gauss và giá trị riêng; lập phân tích Cholesky A = LLᵀ và tính 5 chuẩn ma trận.
-            </p>
-            <ul>
-              <li>Hỗ trợ ma trận vuông 2×2 và 3×3 (tự tách phần đối xứng A_s).</li>
-              <li>Tính đủ ||A||₁, ||A||∞, ||A||₂, ||A||₂,₁ và chuẩn Frobenius ||A||_F.</li>
-              <li>Vẽ đường đồng mức xᵀAx = 1 kèm hai trục chính cho trường hợp 2×2.</li>
-            </ul>
-            <a class="btn btn-primary btn-sm" href="app.html#/tools/symmetric">Mở công cụ Đối xứng &amp; Chuẩn</a>
+          <article class="card tool-card tilt-3d reveal delay-3">
+            <div class="tool-art-wrap">
+              <img class="tool-art-img" src="assets/images/tool-symmetric-3d.jpg" alt="Hình ảnh 3D minh họa mặt paraboloid xác định dương và đường đồng mức">
+              <span class="pill pill-cyan tool-art-badge">Bài 10 · XĐD &amp; Chuẩn</span>
+            </div>
+            <div class="tool-card-body">
+              <h3>Ma trận đối xứng, Cholesky &amp; Chuẩn</h3>
+              <p style="font-size:0.92rem; color:var(--text-muted); margin:0;">
+                Phân loại xác định dương/âm qua dạng toàn phương, định thức con chính, trụ Gauss và giá trị riêng; lập phân tích Cholesky A = LLᵀ và tính 5 chuẩn ma trận.
+              </p>
+              <ul>
+                <li>Hỗ trợ ma trận vuông 2×2 và 3×3 (tự tách phần đối xứng A_s).</li>
+                <li>Tính đủ ||A||₁, ||A||∞, ||A||₂, ||A||₂,₁ và chuẩn Frobenius ||A||_F.</li>
+                <li>Vẽ đường đồng mức xᵀAx = 1 kèm hai trục chính cho trường hợp 2×2.</li>
+              </ul>
+              <a class="btn btn-primary btn-sm" href="app.html#/tools/symmetric">Mở công cụ Đối xứng &amp; Chuẩn</a>
+            </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Roles & Access Experience (replaces commercial pricing cleanly) -->
+    <!-- Roles & Access Experience -->
     <section id="vai-tro" class="section section-tint">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="eyebrow">Minh bạch phạm vi &amp; quyền truy cập</span>
           <h2>Ba chế độ trải nghiệm miễn phí trên trình duyệt</h2>
           <p>Không yêu cầu trả phí hay đăng ký tài khoản thật. Mọi dữ liệu học tập trong chế độ Demo được lưu cục bộ tại trình duyệt của bạn.</p>
         </div>
 
         <div class="roles-grid">
-          <article class="card role-card">
+          <article class="card role-card tilt-3d reveal delay-1">
             <span class="role-header-tag">Khách tham quan</span>
             <h3>Xem nhanh không lưu vết</h3>
             <p style="font-size:0.91rem; color:var(--text-muted); margin:0;">
@@ -313,7 +425,7 @@
             <button type="button" class="btn btn-secondary" data-select-role="guest">Chọn chế độ Khách</button>
           </article>
 
-          <article class="card role-card featured">
+          <article class="card role-card featured tilt-3d reveal delay-2">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
               <span class="role-header-tag">Sinh viên tự học</span>
               <span class="pill pill-primary">Khuyên dùng · Demo</span>
@@ -331,7 +443,7 @@
             <button type="button" class="btn btn-primary" data-select-role="student">Vào học chế độ Sinh viên</button>
           </article>
 
-          <article class="card role-card">
+          <article class="card role-card tilt-3d reveal delay-3">
             <span class="role-header-tag">Giảng viên</span>
             <h3>Xem trước &amp; đối chiếu bài giảng</h3>
             <p style="font-size:0.91rem; color:var(--text-muted); margin:0;">
@@ -352,13 +464,13 @@
     <!-- Feedback & Continue Learning Section -->
     <section id="gop-y" class="section section-white">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <span class="eyebrow">Cải thiện nội dung học phần</span>
           <h2>Gửi góp ý công thức hoặc đề xuất ví dụ mới</h2>
           <p>Phát hiện điểm cần giảng viên đối chiếu hoặc muốn bổ sung thêm bài tập? Ghi chú của bạn sẽ được lưu tạm trên trình duyệt này (bản demo tĩnh, chưa gửi về máy chủ).</p>
         </div>
 
-        <div class="feedback-grid">
+        <div class="feedback-grid reveal">
           <div class="card">
             <h3 style="margin-bottom: 0.9rem;">Biểu mẫu góp ý (Lưu cục bộ demo)</h3>
             <form id="feedback-form" novalidate>
@@ -402,6 +514,7 @@
             <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:1.25rem;">
               <a id="btn-landing-continue" class="btn btn-primary" href="app.html#/lesson/9">Tiếp tục học Bài 9 →</a>
               <a class="btn btn-secondary" href="app.html#/practice">Vào trang Bài tập</a>
+              <a class="btn btn-secondary" href="settings.html">⚙ Cài đặt giao diện</a>
             </div>
 
             <h4 style="font-size:0.9rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted); margin-bottom:0.4rem;">
@@ -438,6 +551,16 @@
         </div>
 
         <div>
+          <h3>Tài khoản &amp; Cài đặt</h3>
+          <ul class="footer-links">
+            <li><a href="login.html">Đăng nhập</a></li>
+            <li><a href="register.html">Đăng ký nhanh</a></li>
+            <li><a href="create-account.html">Tạo tài khoản &amp; Hồ sơ</a></li>
+            <li><a href="settings.html">Cài đặt trang web</a></li>
+          </ul>
+        </div>
+
+        <div>
           <h3>Nguồn tài liệu &amp; Minh bạch</h3>
           <p>
             Nội dung bài giảng và ví dụ được tổng hợp, chuẩn hóa từ bộ 13 tài liệu Đại số tuyến tính (Bài 1–13, trong đó Bài 9, 10, 11, 13 biên soạn Vũ Nam Phong) do người dùng cung cấp. Các điểm có khả năng nhầm in ấn trong slide gốc đều được đánh dấu để giảng viên kiểm tra.
@@ -463,7 +586,7 @@
         <button type="button" id="btn-close-role-modal" class="modal-close" aria-label="Đóng hộp thoại">×</button>
       </div>
       <p style="font-size:0.91rem; color:var(--text-muted); margin-bottom:0.5rem;">
-        Website chưa kết nối máy chủ nên không yêu cầu mật khẩu hay tài khoản. Chọn một vai trò bên dưới để trải nghiệm ngay:
+        Website chưa kết nối máy chủ nên không yêu cầu mật khẩu hay tài khoản. Chọn một vai trò bên dưới hoặc tạo hồ sơ cục bộ để cá nhân hóa trải nghiệm:
       </p>
       <div class="role-modal-options">
         <button type="button" class="role-option-btn" data-modal-role="student">
@@ -479,9 +602,12 @@
           <span>Ưu tiên hiển thị các thẻ “Lưu ý đối chiếu tài liệu” và nút nạp ví dụ chuẩn lên công cụ trình chiếu.</span>
         </button>
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
-        <button type="button" id="btn-close-role-modal-2" class="btn btn-secondary btn-sm">Đóng</button>
-        <a class="btn btn-primary btn-sm" href="app.html#/overview">Vào khu vực học tập →</a>
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.6rem;">
+        <a class="btn btn-secondary btn-sm" href="create-account.html">Tạo tài khoản hồ sơ →</a>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" id="btn-close-role-modal-2" class="btn btn-secondary btn-sm">Đóng</button>
+          <a class="btn btn-primary btn-sm" href="app.html#/overview">Vào khu vực học tập →</a>
+        </div>
       </div>
     </div>
   </div>
@@ -489,6 +615,8 @@
   <script src="js/math-render.js"></script>
   <script src="js/math-engine.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/models-3d.js"></script>
   <script src="js/data-lessons.js"></script>
   <script src="js/data-quizzes.js"></script>
   <script src="js/landing.js"></script>

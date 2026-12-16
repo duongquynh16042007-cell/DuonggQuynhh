@@ -1,7 +1,7 @@
 /* ==========================================================================
    MathHelp — Public Landing Page Logic (index.html)
-   Hero Interactive Canvas (Projection & 2x2 SVD), Roadmap Filter, Role Modal,
-   and Local Demo Feedback Form
+   Hero Interactive Canvas (Projection, 2x2 SVD & Live 3D Orbit),
+   Dedicated 3D Interactive Studio, Roadmap Filter, Role Modal & Feedback Form
    ========================================================================== */
 (function () {
   'use strict';
@@ -9,6 +9,8 @@
   const ME = window.MathEngine;
   const MR = window.MathRender;
   const Store = window.MathHelpStorage;
+  const FX = window.MathHelpFX;
+  const M3D = window.MathHelp3D;
   const LESSONS = window.MATHHELP_LESSONS || [];
   const QUIZZES = window.MATHHELP_QUIZZES || [];
 
@@ -28,14 +30,17 @@
     });
   }
 
-  /* -------------------- 2. Hero Interactive Canvas -------------------- */
+  /* -------------------- 2. Hero Interactive Canvas + 3D Tab -------------------- */
   const heroCanvas = document.getElementById('hero-canvas');
+  const hero3dCanvas = document.getElementById('hero-3d-canvas');
   const ctx = heroCanvas ? heroCanvas.getContext('2d') : null;
   const readoutEl = document.getElementById('hero-readout');
   const legendEl = document.getElementById('hero-legend');
   const toolLinkEl = document.getElementById('hero-tool-link');
+  const hintEl = document.getElementById('hero-preview-hint');
   const controlsProj = document.getElementById('controls-proj');
   const controlsSvd = document.getElementById('controls-svd');
+  const controls3d = document.getElementById('controls-3d');
 
   const bxSlider = document.getElementById('hp-bx');
   const bySlider = document.getElementById('hp-by');
@@ -54,6 +59,8 @@
   let previewMode = 'projection';
   let projState = { bx: 2.5, by: 3.0, angleDeg: 25 };
   let svdPresetKey = 'shear';
+  let hero3dScene = 'projection3d';
+  let hero3dInstance = null;
   let isDraggingB = false;
 
   function drawArrow(c, x0, y0, x1, y1, color, width, label) {
@@ -102,7 +109,57 @@
     return { w, h, cx: w / 2, cy: h / 2, scale };
   }
 
+  function syncHero3DMeta() {
+    if (hero3dScene === 'svd3d') {
+      legendEl.innerHTML =
+        '<span><i class="legend-dot" style="background:#22d3ee;"></i>Trục σ₁u₁</span>' +
+        '<span><i class="legend-dot" style="background:#fbbf24;"></i>Trục σ₂u₂</span>' +
+        '<span><i class="legend-dot" style="background:#c084fc;"></i>Trục σ₃u₃</span>';
+      toolLinkEl.href = 'app.html#/tools/svd';
+      toolLinkEl.textContent = 'Mở công cụ SVD & A⁺ →';
+    } else if (hero3dScene === 'quadratic3d') {
+      legendEl.innerHTML =
+        '<span><i class="legend-dot" style="background:#34d399;"></i>Mặt toàn phương z = xᵀAx</span>' +
+        '<span><i class="legend-dot" style="background:#fbbf24;"></i>Điểm dừng O(0,0)</span>';
+      toolLinkEl.href = 'app.html#/tools/symmetric';
+      toolLinkEl.textContent = 'Mở công cụ Đối xứng →';
+    } else {
+      legendEl.innerHTML =
+        '<span><i class="legend-dot" style="background:#fbbf24;"></i>Vector b ∈ ℝ³</span>' +
+        '<span><i class="legend-dot" style="background:#22d3ee;"></i>Hình chiếu p ∈ C(A)</span>' +
+        '<span><i class="legend-dot" style="background:#fb7185;"></i>Sai số e ⊥ C(A)</span>';
+      toolLinkEl.href = 'app.html#/tools/projection';
+      toolLinkEl.textContent = 'Mở công cụ Phép chiếu →';
+    }
+  }
+
   function renderHeroCanvas() {
+    if (previewMode === 'model3d') {
+      if (heroCanvas) heroCanvas.hidden = true;
+      if (hero3dCanvas) hero3dCanvas.hidden = false;
+      if (hintEl) hintEl.textContent = 'Kéo xoay 360° trên mô hình 3D';
+      if (!hero3dInstance && M3D && hero3dCanvas) {
+        hero3dInstance = M3D.mount(hero3dCanvas, {
+          scene: hero3dScene,
+          autoRotate: true,
+          interactive: true,
+          onStats: (html) => {
+            if (previewMode === 'model3d' && readoutEl) readoutEl.innerHTML = html;
+          }
+        });
+      } else if (hero3dInstance) {
+        hero3dInstance.setScene(hero3dScene);
+      }
+      syncHero3DMeta();
+      return;
+    }
+
+    if (heroCanvas) heroCanvas.hidden = false;
+    if (hero3dCanvas) hero3dCanvas.hidden = true;
+    if (hintEl) {
+      hintEl.textContent = previewMode === 'projection' ? 'Kéo điểm b hoặc thanh trượt' : 'Chọn ma trận mẫu 2×2';
+    }
+
     if (!heroCanvas || !ctx) return;
     const rect = heroCanvas.getBoundingClientRect();
     if (rect.width < 10 || rect.height < 10) return;
@@ -119,12 +176,13 @@
     const { w, h, cx, cy, scale } = getCanvasMetrics();
     const toX = (x) => cx + x * scale;
     const toY = (y) => cy - y * scale;
+    const isDark = document.documentElement.dataset.theme === 'dark';
 
-    ctx.fillStyle = '#fbfdff';
+    ctx.fillStyle = isDark ? '#0f1012' : '#f9f7f2';
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle grid
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    // Subtle warm drafting grid
+    ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(180, 170, 155, 0.34)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = -8; i <= 8; i++) {
@@ -136,7 +194,7 @@
     ctx.stroke();
 
     // Axes
-    ctx.strokeStyle = '#94a3b8';
+    ctx.strokeStyle = isDark ? '#5a5c64' : '#a5a19a';
     ctx.lineWidth = 1.3;
     ctx.beginPath();
     ctx.moveTo(0, cy);
@@ -151,16 +209,15 @@
       const ay = Math.sin(rad);
       const bx = projState.bx;
       const by = projState.by;
-      const xHat = ax * bx + ay * by; // since ||a|| = 1
+      const xHat = ax * bx + ay * by;
       const px = xHat * ax;
       const py = xHat * ay;
       const ex = bx - px;
       const ey = by - py;
       const eNorm = Math.hypot(ex, ey);
 
-      // Line C(a)
       ctx.save();
-      ctx.strokeStyle = 'rgba(4, 120, 87, 0.35)';
+      ctx.strokeStyle = isDark ? 'rgba(52, 211, 153, 0.45)' : 'rgba(4, 120, 87, 0.35)';
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.moveTo(toX(-ax * 8), toY(-ay * 8));
@@ -168,7 +225,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Right angle marker at p
       if (eNorm > 0.25) {
         const s = 0.28;
         const ux = ax * (xHat >= 0 ? -1 : 1);
@@ -176,7 +232,7 @@
         const vx = ex / eNorm;
         const vy = ey / eNorm;
         ctx.save();
-        ctx.strokeStyle = '#64748b';
+        ctx.strokeStyle = isDark ? '#94a3b8' : '#64748b';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(toX(px + ux * s), toY(py + uy * s));
@@ -186,10 +242,13 @@
         ctx.restore();
       }
 
-      // Error vector e = b - p (dashed rose)
+      const errColor = isDark ? '#e8694e' : '#e2705a';
+      const pColor = isDark ? '#5eead4' : '#0f766e';
+      const bColor = isDark ? '#f2f0eb' : '#2a2b2f';
+
       ctx.save();
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = '#be123c';
+      ctx.strokeStyle = errColor;
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       ctx.moveTo(toX(px), toY(py));
@@ -197,20 +256,18 @@
       ctx.stroke();
       ctx.setLineDash([]);
       if (eNorm > 0.3) {
-        ctx.fillStyle = '#be123c';
+        ctx.fillStyle = errColor;
         ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
         ctx.fillText('e = b − p', toX((px + bx) / 2) + 8, toY((py + by) / 2));
       }
       ctx.restore();
 
-      // Vectors p and b
-      drawArrow(ctx, toX(0), toY(0), toX(px), toY(py), '#047857', 3, 'p');
-      drawArrow(ctx, toX(0), toY(0), toX(bx), toY(by), '#1d4ed8', 2.8, 'b');
+      drawArrow(ctx, toX(0), toY(0), toX(px), toY(py), pColor, 3, 'p');
+      drawArrow(ctx, toX(0), toY(0), toX(bx), toY(by), bColor, 2.8, 'b');
 
-      // Draggable handle at b
       ctx.save();
-      ctx.fillStyle = '#ffffff';
-      ctx.strokeStyle = '#1d4ed8';
+      ctx.fillStyle = isDark ? '#0f1d38' : '#ffffff';
+      ctx.strokeStyle = bColor;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       ctx.arc(toX(bx), toY(by), 5.5, 0, Math.PI * 2);
@@ -219,9 +276,9 @@
       ctx.restore();
 
       legendEl.innerHTML =
-        '<span><i class="legend-dot" style="background:#1d4ed8;"></i>Vector b</span>' +
-        '<span><i class="legend-dot" style="background:#047857;"></i>Hình chiếu p ∈ C(a)</span>' +
-        '<span><i class="legend-dot" style="background:#be123c;"></i>Sai số e ⊥ C(a)</span>';
+        '<span><i class="legend-dot" style="background:' + bColor + ';"></i>Vector b</span>' +
+        '<span><i class="legend-dot" style="background:' + pColor + ';"></i>Hình chiếu p ∈ C(a)</span>' +
+        '<span><i class="legend-dot" style="background:' + errColor + ';"></i>Sai số e ⊥ C(a)</span>';
 
       const dotCheck = Math.abs(ax * ex + ay * ey);
       readoutEl.innerHTML =
@@ -231,25 +288,25 @@
       toolLinkEl.href = 'app.html#/tools/projection';
       toolLinkEl.textContent = 'Mở công cụ Phép chiếu →';
     } else {
-      // SVD 2x2 unit circle -> ellipse preview
       const preset = SVD_PRESETS[svdPresetKey] || SVD_PRESETS.shear;
       const A = preset.A;
       const svdRes = ME.svd(A);
       const detVal = ME.det(A);
+      const ellStroke = isDark ? '#e8694e' : '#e2705a';
+      const ax1Color = isDark ? '#5eead4' : '#0f766e';
+      const ax2Color = isDark ? '#f2f0eb' : '#2a2b2f';
 
-      // Original unit circle (dashed gray)
       ctx.save();
       ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)';
+      ctx.strokeStyle = 'rgba(148, 144, 136, 0.55)';
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.arc(toX(0), toY(0), scale, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Transformed ellipse A * (cos t, sin t)
-      ctx.fillStyle = 'rgba(29, 78, 216, 0.11)';
-      ctx.strokeStyle = '#1d4ed8';
+      ctx.fillStyle = isDark ? 'rgba(232, 105, 78, 0.16)' : 'rgba(226, 112, 90, 0.14)';
+      ctx.strokeStyle = ellStroke;
       ctx.lineWidth = 2.3;
       ctx.beginPath();
       const steps = 96;
@@ -267,7 +324,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Singular axes sigma_1 * u_1 and sigma_2 * u_2
       const s1 = svdRes.sigmas[0] || 0;
       const s2 = svdRes.sigmas[1] || 0;
       const u1x = svdRes.U[0][0] * s1;
@@ -275,16 +331,16 @@
       const u2x = svdRes.U[0][1] * s2;
       const u2y = svdRes.U[1][1] * s2;
 
-      drawArrow(ctx, toX(0), toY(0), toX(u1x), toY(u1y), '#047857', 3, 'σ₁u₁');
+      drawArrow(ctx, toX(0), toY(0), toX(u1x), toY(u1y), ax1Color, 3, 'σ₁u₁');
       if (s2 > 1e-4) {
-        drawArrow(ctx, toX(0), toY(0), toX(u2x), toY(u2y), '#be123c', 2.8, 'σ₂u₂');
+        drawArrow(ctx, toX(0), toY(0), toX(u2x), toY(u2y), ax2Color, 2.8, 'σ₂u₂');
       }
 
       legendEl.innerHTML =
         '<span><i class="legend-dot" style="background:#94a3b8;"></i>Đường tròn đơn vị</span>' +
-        '<span><i class="legend-dot" style="background:#1d4ed8;"></i>Ảnh elip A(S¹)</span>' +
-        '<span><i class="legend-dot" style="background:#047857;"></i>Bán trục σ₁u₁</span>' +
-        '<span><i class="legend-dot" style="background:#be123c;"></i>Bán trục σ₂u₂</span>';
+        '<span><i class="legend-dot" style="background:' + ellStroke + ';"></i>Ảnh elip A(S¹)</span>' +
+        '<span><i class="legend-dot" style="background:' + ax1Color + ';"></i>Bán trục σ₁u₁</span>' +
+        '<span><i class="legend-dot" style="background:' + ax2Color + ';"></i>Bán trục σ₂u₂</span>';
 
       readoutEl.innerHTML =
         '<strong>σ₁</strong> = ' + MR.fmt(s1, 2) + ', <strong>σ₂</strong> = ' + MR.fmt(s2, 2) +
@@ -294,8 +350,7 @@
       toolLinkEl.textContent = 'Mở công cụ SVD & A⁺ →';
     }
 
-    // Origin dot
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = isDark ? '#f1f5f9' : '#0f172a';
     ctx.beginPath();
     ctx.arc(toX(0), toY(0), 3, 0, Math.PI * 2);
     ctx.fill();
@@ -352,8 +407,9 @@
         t.classList.toggle('active', active);
         t.setAttribute('aria-selected', String(active));
       });
-      controlsProj.hidden = previewMode !== 'projection';
-      controlsSvd.hidden = previewMode !== 'svd';
+      if (controlsProj) controlsProj.hidden = previewMode !== 'projection';
+      if (controlsSvd) controlsSvd.hidden = previewMode !== 'svd';
+      if (controls3d) controls3d.hidden = previewMode !== 'model3d';
       renderHeroCanvas();
     });
   });
@@ -368,10 +424,92 @@
     });
   });
 
+  document.querySelectorAll('[data-hero3d-scene]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      hero3dScene = btn.dataset.hero3dScene;
+      document.querySelectorAll('[data-hero3d-scene]').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      renderHeroCanvas();
+    });
+  });
+
   if (typeof ResizeObserver !== 'undefined' && heroCanvas) {
     new ResizeObserver(renderHeroCanvas).observe(heroCanvas.parentElement);
   } else {
     window.addEventListener('resize', renderHeroCanvas);
+  }
+
+  /* -------------------- 2B. Dedicated 3D Interactive Studio -------------------- */
+  const studioCanvas = document.getElementById('studio-3d-canvas');
+  const studioStats = document.getElementById('studio-3d-stats');
+  const studioOpenTool = document.getElementById('studio-open-tool');
+  const studioPresetBox = document.getElementById('studio-preset-buttons');
+  let studioZoom = 1.0;
+
+  if (studioCanvas && M3D) {
+    const studio3d = M3D.mount(studioCanvas, {
+      scene: 'projection3d',
+      preset: 'default',
+      autoRotate: true,
+      interactive: true,
+      onStats: (html) => {
+        if (studioStats) studioStats.innerHTML = html;
+      }
+    });
+
+    function renderStudioSubcontrols(scene) {
+      if (!studioPresetBox) return;
+      if (scene === 'svd3d') {
+        studioOpenTool.href = 'app.html#/tools/svd';
+        studioOpenTool.textContent = 'Mở công cụ SVD & A⁺ →';
+        studioPresetBox.innerHTML =
+          '<button type="button" class="mini-pill-btn active" data-st-preset="ellipsoid">Hạng 3 đầy đủ</button>' +
+          '<button type="button" class="mini-pill-btn" data-st-preset="pancake">Gần thiếu hạng (σ₃ ≈ 0.14)</button>' +
+          '<button type="button" class="mini-pill-btn" data-st-preset="needle">Trội bậc 1 (σ₁ ≫ σ₂, σ₃)</button>';
+      } else if (scene === 'quadratic3d') {
+        studioOpenTool.href = 'app.html#/tools/symmetric';
+        studioOpenTool.textContent = 'Mở công cụ Đối xứng & Chuẩn →';
+        studioPresetBox.innerHTML =
+          '<button type="button" class="mini-pill-btn active" data-st-preset="spd">Xác định dương (Paraboloid)</button>' +
+          '<button type="button" class="mini-pill-btn" data-st-preset="saddle">Không XĐ dấu (Yên ngựa)</button>' +
+          '<button type="button" class="mini-pill-btn" data-st-preset="semidef">Nửa XĐ dương (Máng phẳng)</button>';
+      } else {
+        studioOpenTool.href = 'app.html#/tools/projection';
+        studioOpenTool.textContent = 'Mở công cụ Phép chiếu →';
+        studioPresetBox.innerHTML =
+          '<span style="font-size:0.82rem; color:#94a3b8;">Vector b đang chuyển động mượt quanh mặt phẳng C(A) — kéo trực tiếp trên khung 3D để quan sát góc vuông e ⊥ p từ mọi phía.</span>';
+      }
+
+      studioPresetBox.querySelectorAll('[data-st-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          studioPresetBox.querySelectorAll('[data-st-preset]').forEach((b) => b.classList.toggle('active', b === btn));
+          studio3d.setPreset(btn.dataset.stPreset);
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-studio-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sc = btn.dataset.studioScene;
+        document.querySelectorAll('[data-studio-scene]').forEach((b) => b.classList.toggle('active', b === btn));
+        studio3d.setScene(sc, sc === 'quadratic3d' ? 'spd' : 'default');
+        renderStudioSubcontrols(sc);
+      });
+    });
+
+    document.getElementById('studio-zoom-in')?.addEventListener('click', () => {
+      studioZoom = Math.min(1.5, studioZoom + 0.14);
+      studio3d.setZoom(studioZoom);
+    });
+    document.getElementById('studio-zoom-out')?.addEventListener('click', () => {
+      studioZoom = Math.max(0.7, studioZoom - 0.14);
+      studio3d.setZoom(studioZoom);
+    });
+    document.getElementById('studio-reset-cam')?.addEventListener('click', () => {
+      studioZoom = 1.0;
+      studio3d.resetView();
+    });
   }
 
   /* -------------------- 3. Curriculum Roadmap Cards -------------------- */
@@ -401,7 +539,7 @@
           .map((kw) => '<span class="topic-tag">' + MR.escapeHTML(kw) + '</span>')
           .join('');
         return (
-          '<article class="card chapter-card' + (les.isCore ? ' is-core' : '') + '">' +
+          '<article class="card chapter-card tilt-3d' + (les.isCore ? ' is-core' : '') + '">' +
           '<div class="chapter-meta">' +
           '<div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">' +
           '<span class="pill ' + (les.isCore ? 'pill-primary' : 'pill-cyan') + '">' + MR.escapeHTML(les.code) + '</span>' +
@@ -422,6 +560,8 @@
         );
       })
       .join('');
+
+    if (FX) FX.initTilt(gridEl);
   }
 
   document.querySelectorAll('.filter-pill').forEach((btn) => {
@@ -480,6 +620,7 @@
       Store.setRole(btn.dataset.modalRole);
       syncRoleAndProgressUI();
       renderRoadmap();
+      if (FX) FX.toast('Đã chuyển sang ' + Store.getRoleLabel(btn.dataset.modalRole), 'info');
     });
   });
 
@@ -549,8 +690,14 @@
       fbStatus.innerHTML =
         '<div class="callout callout-ok" style="margin:0;">Đã lưu góp ý vào bộ nhớ cục bộ (localStorage) của trình duyệt này.</div>';
       renderSavedNotes();
+      if (FX) FX.toast('Đã lưu góp ý của bạn trên trình duyệt!', 'success');
     });
   }
+
+  window.addEventListener('mathhelp:statechange', () => {
+    syncRoleAndProgressUI();
+    renderHeroCanvas();
+  });
 
   /* -------------------- Init -------------------- */
   syncRoleAndProgressUI();

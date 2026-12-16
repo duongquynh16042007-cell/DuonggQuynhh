@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cài đặt trang web — MathHelp</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/auth-settings.css">
+</head>
+<body>
+  <a class="skip-link" href="#settings-main">Chuyển đến nội dung cài đặt</a>
+
+  <!-- Header -->
+  <header class="settings-header">
+    <div class="container settings-nav">
+      <a class="brand" href="index.html" style="display:inline-flex; align-items:center; gap:0.62rem; color:var(--text); font-weight:800; font-size:1.08rem; text-decoration:none;">
+        <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="2" y="2" width="32" height="32" rx="9" fill="#0c1d36"/>
+          <path d="M8 26L25 18" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M8 26L17 9" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>
+        <span>MathHelp · Cài đặt</span>
+      </a>
+
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
+          <span class="theme-icon">☾</span>
+        </button>
+        <div class="nav-auth-slot" data-nav-auth-slot></div>
+        <a class="btn btn-secondary btn-sm" href="index.html">Trang chủ</a>
+        <a class="btn btn-primary btn-sm" href="app.html#/overview">Vào không gian học →</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="settings-hero">
+    <div class="container">
+      <span class="pill pill-primary" style="margin-bottom:0.55rem;">
+        ⚙ Tùy biến toàn trang · Áp dụng tức thì
+      </span>
+      <h1>Cài đặt trang web &amp; Hồ sơ MathHelp</h1>
+      <p>Điều chỉnh chủ đề Sáng/Tối, bảng màu nhấn, tốc độ mô hình 3D, hiệu ứng chuyển động, cỡ chữ công thức toán học và sao lưu tiến độ học tập ngay trên trình duyệt.</p>
+    </div>
+  </section>
+
+  <!-- Main Settings Layout -->
+  <main id="settings-main" class="container settings-layout">
+    <!-- Left Settings Navigation -->
+    <aside class="card settings-menu" aria-label="Danh mục cài đặt">
+      <button type="button" class="settings-menu-btn active" data-sec-jump="sec-appearance">🎨 Giao diện &amp; Chủ đề</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-motion">✦ Hiệu ứng &amp; Mô hình 3D</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-reading">📐 Đọc bài &amp; Công thức toán</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-account">👤 Tài khoản &amp; Hồ sơ</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-data">💾 Dữ liệu &amp; Tiến độ</button>
+    </aside>
+
+    <!-- Right Settings Cards Stack -->
+    <div class="settings-panel-stack">
+      <!-- 1. Appearance & Theme -->
+      <section id="sec-appearance" class="card">
+        <div class="settings-card-head">
+          <div>
+            <h2>Giao diện &amp; Chủ đề màu sắc</h2>
+            <p>Thay đổi giao diện Sáng / Tối và màu nhấn sẽ đồng bộ lập tức trên tất cả các trang của MathHelp.</p>
+          </div>
+          <span class="pill pill-primary">Cập nhật trực tiếp</span>
+        </div>
+
+        <label style="display:block; font-size:0.86rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.55rem;">Chế độ hiển thị</label>
+        <div class="theme-cards-grid" role="group" aria-label="Chọn chủ đề Sáng hoặc Tối">
+          <button type="button" class="theme-choice" data-set-theme="light">
+            <div class="theme-preview-box theme-preview-light">
+              <div style="height:8px; width:45%; border-radius:4px; background:#e2705a;"></div>
+              <div style="height:6px; width:80%; border-radius:4px; background:#cfc9bf;"></div>
+            </div>
+            <strong>Giấy Sáng (Algo Lab)</strong>
+            <span style="display:block; font-size:0.78rem; color:var(--text-muted);">Nền giấy ấm #f7f4ee, tối ưu đọc công thức và sơ đồ</span>
+          </button>
+
+          <button type="button" class="theme-choice" data-set-theme="dark">
+            <div class="theme-preview-box theme-preview-dark">
+              <div style="height:8px; width:45%; border-radius:4px; background:#e8694e;"></div>
+              <div style="height:6px; width:80%; border-radius:4px; background:#26282d;"></div>
+            </div>
+            <strong>Tối Than (Charcoal)</strong>
+            <span style="display:block; font-size:0.78rem; color:var(--text-muted);">Nền than tối #0b0c0e, nổi bật mô hình đẳng cự san hô</span>
+          </button>
+
+          <button type="button" class="theme-choice" data-set-theme="system">
+            <div class="theme-preview-box theme-preview-system">
+              <div style="height:8px; width:45%; border-radius:4px; background:#38bdf8;"></div>
+              <div style="height:6px; width:80%; border-radius:4px; background:#94a3b8;"></div>
+            </div>
+            <strong>Tự động theo hệ thống</strong>
+            <span style="display:block; font-size:0.78rem; color:var(--text-muted);">Tự khớp với chế độ Windows / macOS của bạn</span>
+          </button>
+        </div>
+
+        <label style="display:block; font-size:0.86rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.55rem;">Bảng màu nhấn (Accent Color)</label>
+        <div class="accent-orbs-row" role="group" aria-label="Chọn màu nhấn">
+          <button type="button" class="accent-orb-btn" data-set-accent="coral"><span class="accent-dot" style="background:#e2705a;"></span>San hô (Algo Lab)</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="blue"><span class="accent-dot" style="background:#2563eb;"></span>Xanh Cobalt</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="cyan"><span class="accent-dot" style="background:#0e7490;"></span>Cyan 3D</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="violet"><span class="accent-dot" style="background:#6d28d9;"></span>Tím Toán học</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="emerald"><span class="accent-dot" style="background:#059669;"></span>Lục bảo</button>
+        </div>
+      </section>
+
+      <!-- 2. Motion, Animations & 3D Models -->
+      <section id="sec-motion" class="card">
+        <div class="settings-card-head">
+          <div>
+            <h2>Hiệu ứng chuyển động &amp; Mô hình 3D</h2>
+            <p>Tùy chỉnh độ sinh động của các hoạt ảnh, hiệu ứng nghiêng thẻ 3D và tốc độ xoay của mô hình không gian.</p>
+          </div>
+          <span class="pill pill-violet">Mô hình 3D Live</span>
+        </div>
+
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <div>
+              <strong>Bật hoạt ảnh giao diện (Animations)</strong>
+              <span>Hiệu ứng xuất hiện khi cuộn trang, nút bấm lấp lánh và pháo hoa khi hoàn thành bài học.</span>
+            </div>
+            <label class="switch">
+              <input id="opt-animations" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Tự động xoay mô hình 3D</strong>
+              <span>Xoay mượt các mô hình Phép chiếu ℝ³, Elipxoit SVD và Mặt toàn phương (bạn vẫn có thể kéo xoay bằng tay).</span>
+            </div>
+            <label class="switch">
+              <input id="opt-motion3d" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Hiệu ứng nghiêng 3D khi rê chuột (3D Card Tilt)</strong>
+              <span>Các thẻ bài học và công cụ nghiêng nhẹ theo con trỏ kèm ánh sáng phản chiếu.</span>
+            </div>
+            <label class="switch">
+              <input id="opt-tilt" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Mạng lưới hạt vector 3D nền (Ambient Particles)</strong>
+              <span>Hiệu ứng các đỉnh vector và ký hiệu toán (Σ, λ, A⁺) trôi nhẹ ở nền trang chủ và trang đăng nhập.</span>
+            </div>
+            <label class="switch">
+              <input id="opt-particles" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-3d-live">
+          <canvas id="settings-3d-canvas" role="img" aria-label="Khung xem trước tốc độ xoay mô hình 3D"></canvas>
+          <div>
+            <strong style="display:block; font-size:0.96rem; margin-bottom:0.35rem; color:var(--ink);">Xem trước trực tiếp tốc độ xoay 3D</strong>
+            <p style="font-size:0.84rem; color:var(--ink-3); margin-bottom:0.75rem;">Điều chỉnh thanh trượt bên dưới để xem mô hình tinh thể vector 3D phản ứng ngay lập tức.</p>
+            <label for="opt-rot-speed" style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:var(--coral-ink); margin-bottom:0.3rem;">
+              <span>Tốc độ xoay mô hình</span>
+              <span id="opt-rot-speed-val">1.0×</span>
+            </label>
+            <input id="opt-rot-speed" type="range" min="0.4" max="2.2" step="0.2" value="1.0" style="width:100%; accent-color:var(--coral);">
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Reading & Math Typography -->
+      <section id="sec-reading" class="card">
+        <div class="settings-card-head">
+          <div>
+            <h2>Đọc bài giảng &amp; Công thức toán học</h2>
+            <p>Tinh chỉnh kích thước chữ, độ rộng cột đọc và hiển thị hộp ghi chú đối chiếu slide gốc.</p>
+          </div>
+        </div>
+
+        <div style="display:grid; gap:1rem; margin-bottom:1rem;">
+          <div class="toggle-row">
+            <div>
+              <strong>Cỡ chữ toàn trang</strong>
+              <span>Thay đổi tỷ lệ chữ và công thức ma trận cho dễ nhìn trên màn hình của bạn.</span>
+            </div>
+            <div class="segmented-group" role="group" aria-label="Chọn cỡ chữ">
+              <button type="button" class="seg-btn" data-set-font="sm">Nhỏ</button>
+              <button type="button" class="seg-btn" data-set-font="md">Chuẩn</button>
+              <button type="button" class="seg-btn" data-set-font="lg">Lớn</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Độ rộng vùng đọc bài học</strong>
+              <span>Áp dụng cho khung nội dung trong trang không gian học tập (app.html).</span>
+            </div>
+            <div class="segmented-group" role="group" aria-label="Chọn độ rộng đọc bài">
+              <button type="button" class="seg-btn" data-set-width="compact">Gọn</button>
+              <button type="button" class="seg-btn" data-set-width="standard">Chuẩn</button>
+              <button type="button" class="seg-btn" data-set-width="wide">Rộng</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Hiển thị mục “Lưu ý đối chiếu tài liệu gốc”</strong>
+              <span>Hiện các hộp cảnh báo lỗi in ấn / ghi chú kiểm chứng với giảng viên trong từng bài học.</span>
+            </div>
+            <label class="switch">
+              <input id="opt-slide-notes" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="math-block" aria-label="Xem trước hiển thị công thức toán">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:0.35rem;">XEM TRƯỚC CÔNG THỨC TOÁN</div>
+          <div id="settings-math-preview"></div>
+        </div>
+      </section>
+
+      <!-- 4. Account & Profile -->
+      <section id="sec-account" class="card">
+        <div class="settings-card-head">
+          <div>
+            <h2>Tài khoản &amp; Hồ sơ học tập</h2>
+            <p>Quản lý tài khoản cục bộ đang đăng nhập, cập nhật avatar 3D, vai trò hoặc đổi mật khẩu trên trình duyệt này.</p>
+          </div>
+          <span id="account-status-badge" class="pill pill-amber">Chưa đăng nhập</span>
+        </div>
+
+        <div id="settings-account-body"></div>
+      </section>
+
+      <!-- 5. Local Data & Progress Backup -->
+      <section id="sec-data" class="card">
+        <div class="settings-card-head">
+          <div>
+            <h2>Quản lý dữ liệu &amp; Tiến độ cục bộ</h2>
+            <p>Xuất sao lưu tiến độ học tập ra tệp JSON, nhập lại trên thiết bị khác hoặc khôi phục mặc định.</p>
+          </div>
+        </div>
+
+        <div id="settings-data-summary" class="callout callout-info" style="margin-top:0;"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:1rem;">
+          <button type="button" id="btn-export-json" class="btn btn-primary btn-sm">⬇ Xuất sao lưu (.json)</button>
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            ⬆ Nhập tệp sao lưu (.json)
+            <input id="input-import-json" type="file" accept="application/json,.json" hidden>
+          </label>
+          <button type="button" id="btn-reset-settings" class="btn btn-secondary btn-sm">Khôi phục cài đặt mặc định</button>
+          <button type="button" id="btn-reset-progress-all" class="btn btn-danger-outline btn-sm">Xóa tiến độ học tập</button>
+        </div>
+
+        <div id="settings-data-feedback" role="status" aria-live="polite" style="margin-top:0.85rem;"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/math-render.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/models-3d.js"></script>
+  <script src="js/data-lessons.js"></script>
+  <script src="js/data-quizzes.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>
