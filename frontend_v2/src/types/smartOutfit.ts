@@ -161,6 +161,7 @@ export interface ResearchEvent {
 
 export interface SelectionRecord {
   session_id: string;
+  style_preference?: StyleTag;
   outfit_id: string;
   item_ids: [string, string, string];
   version: AlgoVersion;

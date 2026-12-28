@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { forecastUrl, readForecast } from '../engine/forecast';
 
 type Pending = 'loading' | 'permission' | 'denied' | 'offline' | 'unsupported';
@@ -8,82 +8,112 @@ const unavailable = (status: Pending): Weather => ({
   status, source: 'unavailable', temperature_c: null, rain_probability: null,
 });
 
-export function useWeather(enabled: boolean) {
-  const [weather, setWeather] = useState<Weather>(() => unavailable('loading'));
-  const [attempt, retry] = useState(0);
-  const [asked, setAsked] = useState(false);
-  const requestWeather = useCallback(() => { setAsked(true); retry(n => n + 1); }, []);
-
-  useEffect(() => {
-    if (!enabled) {
-      setWeather(unavailable('loading'));
-      setAsked(false);
-      return;
+// Keep the location call in the original click handler. Some browsers drop
+// the user gesture across a render or an asynchronous permissions query.
+export function watchDeviceWeather(publish: (weather: Weather) => void,
+  runtime = { navigator, document, window, fetch }) {
+  const { navigator: device, document: page, window: host } = runtime;
+  let disposed = false;
+  let permission: PermissionStatus | undefined;
+  let request: AbortController | undefined;
+  let version = 0;
+  let active = false;
+  let timer: number | undefined;
+  const invalidate = () => {
+    version++;
+    active = false;
+    host.clearTimeout(timer);
+    request?.abort();
+  };
+  function finish(state: Weather) {
+    if (disposed) return;
+    active = false;
+    host.clearTimeout(timer);
+    publish(state);
+    if (disposed) return;
+    // Without a Permissions API, never re-prompt in the background.
+    if (state.status === 'ready' || state.status === 'offline') {
+      timer = host.setTimeout(resume, state.status === 'ready' ? 900000 : 120000);
     }
-    if (!navigator.geolocation) {
-      setWeather(unavailable('unsupported'));
-      return;
+  }
+  function refresh(userGesture = false) {
+    if (disposed) return;
+    if (!device.geolocation) return finish(unavailable('unsupported'));
+    if (permission?.state === 'denied' && !userGesture) {
+      invalidate();
+      return finish(unavailable('denied'));
     }
-    let disposed = false;
-    let permission: PermissionStatus | undefined;
-    let fetching: AbortController | undefined;
-    let revision = 0;
-    let timer: number | undefined;
-    let allowPrompt = asked;
-    const finish = (state: Weather) => {
-      setWeather(state);
-      window.clearTimeout(timer);
-      if (state.status === 'ready' || state.status === 'offline') {
-        timer = window.setTimeout(refresh, state.status === 'ready' ? 15 * 60_000 : 120_000);
-      }
-    };
-    function refresh() {
-      if (disposed) return;
-      const id = ++revision;
-      fetching?.abort();
-      if (permission?.state === 'denied') return finish(unavailable('denied'));
-      if (permission?.state !== 'granted' && !allowPrompt) return finish(unavailable('permission'));
-      allowPrompt = false;
-      if (document.hidden) return;
-      navigator.geolocation.getCurrentPosition(async ({ coords }) => {
-        if (disposed || id !== revision) return;
+    if (page.hidden || active) return;
+    if (!userGesture && permission?.state !== 'granted') return finish(unavailable('permission'));
+    invalidate();
+    active = true;
+    const current = version;
+    if (userGesture) publish(unavailable('loading'));
+    function fail(code?: number) {
+      if (!disposed && current === version) finish(unavailable(code === 1 ? 'denied' : 'offline'));
+    }
+    try {
+      device.geolocation.getCurrentPosition(async ({ coords }) => {
+        if (disposed || current !== version) return;
         const controller = new AbortController();
-        fetching = controller;
-        const timeout = window.setTimeout(() => controller.abort(), 10000);
+        request = controller;
+        const timeout = host.setTimeout(() => controller.abort(), 10000);
         try {
-          const response = await fetch(forecastUrl(coords.latitude, coords.longitude), {
+          const response = await runtime.fetch(forecastUrl(coords.latitude, coords.longitude), {
             signal: controller.signal, referrerPolicy: 'no-referrer', credentials: 'omit',
           });
-          if (!response.ok) throw new Error('Weather request failed');
+          if (!response.ok) throw new Error('Forecast unavailable');
           const result = readForecast(await response.json());
-          if (!disposed && id === revision) finish({ ...result, source: 'api', status: 'ready' });
-        } catch {
-          if (!disposed && id === revision) finish(unavailable('offline'));
-        } finally { window.clearTimeout(timeout); }
-      }, error => {
-        if (!disposed && id === revision) finish(unavailable(error.code === 1 ? 'denied' : 'offline'));
-      }, { maximumAge: 300000, timeout: 10000, enableHighAccuracy: false });
-    }
-    const resume = () => { if (!document.hidden) refresh(); };
-    async function start() {
-      try { permission = await navigator.permissions?.query({ name: 'geolocation' }); } catch { /* user gesture only */ }
-      if (disposed) return;
-      permission?.addEventListener('change', refresh);
-      document.addEventListener('visibilitychange', resume);
-      window.addEventListener('online', refresh);
-      setWeather(unavailable('loading'));
-      refresh();
-    }
-    void start();
-    return () => {
+          if (!disposed && current === version) finish({ ...result, source: 'api', status: 'ready' });
+        } catch { fail(); }
+        finally { host.clearTimeout(timeout); }
+      }, error => fail(error.code), { maximumAge: 300000, timeout: 10000, enableHighAccuracy: false });
+    } catch { fail(); }
+  }
+  function onPermission() {
+    if (permission?.state !== 'granted') {
+      invalidate();
+      finish(unavailable(permission?.state === 'denied' ? 'denied' : 'permission'));
+    } else if (!active) refresh();
+  }
+  function resume() {
+    if (!page.hidden && permission?.state === 'granted') refresh();
+  }
+  async function start() {
+    if (!device.geolocation) return finish(unavailable('unsupported'));
+    try { permission = await device.permissions?.query({ name: 'geolocation' }); } catch { /* gesture only */ }
+    if (disposed) return;
+    permission?.addEventListener?.('change', onPermission);
+    page.addEventListener('visibilitychange', resume);
+    host.addEventListener('online', resume);
+    if (version === 0) refresh();
+  }
+  void start();
+  return {
+    request: () => refresh(true),
+    stop() {
       disposed = true;
-      fetching?.abort();
-      window.clearTimeout(timer);
-      permission?.removeEventListener('change', refresh);
-      document.removeEventListener('visibilitychange', resume);
-      window.removeEventListener('online', refresh);
-    };
-  }, [enabled, asked, attempt]);
+      invalidate();
+      permission?.removeEventListener?.('change', onPermission);
+      page.removeEventListener('visibilitychange', resume);
+      host.removeEventListener('online', resume);
+    },
+  };
+}
 
+export function useWeather(enabled: boolean) {
+  const [weather, setWeather] = useState<Weather>(() => unavailable('loading'));
+  const controller = useRef<ReturnType<typeof watchDeviceWeather> | null>(null);
+  const requestWeather = useCallback(() => controller.current?.request(), []);
+  useEffect(() => {
+    setWeather(unavailable('loading'));
+    if (!enabled) return;
+    const service = watchDeviceWeather(setWeather);
+    controller.current = service;
+    return () => {
+      controller.current = null;
+      service.stop();
+    };
+  }, [enabled]);
   return { weather, requestWeather };
 }

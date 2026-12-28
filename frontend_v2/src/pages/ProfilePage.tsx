@@ -5,10 +5,16 @@ import { Check, CheckCircle2, Ruler, Save, User } from 'lucide-react';
 import { useAppStore } from '../context/AppStore';
 import { BodyMeasurements, Gender, StyleTag } from '../types/smartOutfit';
 import { AnimatedBodySilhouette } from '../components/AnimatedBodySilhouette';
-import { OCCASION_LABEL, STYLE_LABEL } from '../engine/recommender';
+import { ProductImage } from '../components/ProductImage';
+import { rankPersonalization } from '../engine/personalization';
+import { STYLE_LABEL } from '../engine/recommender';
 
 export const ProfilePage: React.FC = () => {
-  const { user, updateProfile, records, storageError } = useAppStore();
+  const { user, updateProfile, wardrobe, records, events, storageError } = useAppStore();
+  const ranking = React.useMemo(
+    () => rankPersonalization(user?.participant_id ?? '', wardrobe, records, events),
+    [user?.participant_id, wardrobe, records, events]
+  );
   const [displayName, setDisplayName] = useState(user?.display_name || '');
   const [gender, setGender] = useState<Gender>(user?.gender || 'male');
   const [measurements, setMeasurements] = useState<BodyMeasurements>(
@@ -227,36 +233,47 @@ export const ProfilePage: React.FC = () => {
             activeField={activeField}
           />
 
-          <div className="rounded-3xl border border-[#f3d5e1] bg-white p-5 space-y-3">
-            <h3 className="font-bold text-sm text-[#2e1a22]">
-              Lịch sử phối đồ ({records.length})
-            </h3>
-            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-              {records.length === 0 && <p className="text-sm text-muted">Bạn chưa chọn bộ đồ nào.</p>}
-              {records.slice(0, 6).map((rec) => (
-                <div
-                  key={rec.session_id}
-                  className="flex items-center justify-between rounded-2xl bg-[#fff7fa] border border-[#f3d5e1] px-3.5 py-2.5 text-xs"
-                >
-                  <div>
-                    <div className="font-bold text-[#2e1a22]">
-                      {OCCASION_LABEL[rec.occasion]}
+          <section aria-labelledby="personalization" className="rounded-3xl border border-[#f3d5e1] bg-white p-5 space-y-4">
+            <h3 id="personalization" className="font-bold text-sm text-[#2e1a22]">CÁ NHÂN HÓA</h3>
+            <div>
+              <h4 className="mb-2 text-[13px] font-bold text-[#7a5b68]">Bộ đồ hay mặc</h4>
+              {!ranking.outfits.length && <p className="text-xs text-muted">Xác nhận đã mặc một bộ để lưu vào bảng xếp hạng.</p>}
+              <ol className="max-h-52 space-y-2 overflow-y-auto pr-1">
+                {ranking.outfits.map(({ key, pieces, count }, i) => (
+                  <li key={key} className="flex items-center gap-2 rounded-2xl border border-[#f3d5e1] bg-[#fff7fa] px-2.5 py-2">
+                    <span className="shrink-0 text-xs font-bold text-brand-deep">{i + 1}</span>
+                    <div className="flex min-w-0 flex-1 gap-1">
+                      {pieces.map(piece => (
+                        <div key={piece.item_id} title={piece.name}
+                          className="h-11 min-w-0 flex-1 max-w-[72px] rounded-lg bg-white p-0.5">
+                          <ProductImage src={piece.image_url} alt={piece.name} visualType={piece.visual_type}
+                            className="h-full w-full object-contain" />
+                        </div>
+                      ))}
                     </div>
-                    <div className="text-[11px] text-[#7a5b68]">
-                      {rec.completed
-                        ? rec.wear_confirmed ? 'Đã mặc' : 'Đã chọn'
-                        : 'Kết thúc không chọn'}
-                    </div>
-                  </div>
-                  {rec.is_demo_seed && (
-                    <span className="rounded-full bg-wash px-2 py-1 text-xs text-brand-deep">
-                      Mẫu
-                    </span>
-                  )}
-                </div>
-              ))}
+                    <span className="shrink-0 rounded-full bg-wash px-2 py-1 text-xs font-semibold text-brand-deep">{count} lần</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-          </div>
+            <div className="border-t border-[#f3d5e1] pt-3">
+              <h4 className="mb-2 text-[13px] font-bold text-[#7a5b68]">Phong cách thường chọn</h4>
+              {!ranking.styles.length && <p className="text-xs text-muted">Chọn một bộ trong Phối đồ để ghi nhận phong cách.</p>}
+              {ranking.inferred && <p className="mb-2 text-xs text-muted">Theo các món trong bộ đã chọn</p>}
+              <ol className="space-y-2.5">
+                {ranking.styles.map(({ style, count }, i) => (
+                  <li key={style} className="flex items-center gap-2 text-xs">
+                    <span className="w-4 text-center font-bold text-brand-deep">{i + 1}</span>
+                    <span className="w-24 font-medium text-ink">{STYLE_LABEL[style]}</span>
+                    <div aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-wash">
+                      <div className="h-full rounded-full bg-[#d45d8a]" style={{ width: (100 * count / ranking.styles[0].count) + '%' }} />
+                    </div>
+                    <span className="min-w-10 text-right font-semibold text-brand-deep">{count} {ranking.inferred ? 'bộ' : 'lần'}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
         </div>
       </form>
     </div>

@@ -342,6 +342,7 @@ export const StudioPage: React.FC = () => {
       session_id: sessionId,
       outfit_id: outfit.outfit_id,
       item_ids: outfit.item_ids,
+      style_preference: frozenContext?.style_preference ?? stylePref,
       version: algoVersion,
       occasion: frozenContext?.occasion || occasion,
       decision_time_ms: decisionMs,

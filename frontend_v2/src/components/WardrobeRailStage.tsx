@@ -15,7 +15,10 @@ export interface RailGarmentItem {
   available: boolean;
   tagText: string;
   metaText: string;
+  previewOnly?: boolean;
 }
+
+const garmentSize = 'clamp(142px, calc((100cqw - 136px) / 7), 206px)';
 
 interface WardrobeRailStageProps {
   items: RailGarmentItem[];
@@ -106,7 +109,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
   };
 
   return (
-    <section className="relative isolate z-0 rounded-[32px] border border-[#f3d5e1] bg-gradient-to-b from-white via-[#fff8fb] to-[#fce8f0] overflow-hidden shadow-[0_20px_60px_-30px_rgba(212,93,138,0.22)]">
+    <section style={{ containerType: 'inline-size' }} className="relative isolate z-0 rounded-[32px] border border-[#f3d5e1] bg-gradient-to-b from-white via-[#fff8fb] to-[#fce8f0] overflow-hidden shadow-[0_20px_60px_-30px_rgba(212,93,138,0.22)]">
       {/* Editorial Header */}
       <div className="px-6 sm:px-9 pt-7 pb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -150,20 +153,21 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
           onPointerCancel={finishDrag}
           onLostPointerCapture={finishDrag}
           onPointerLeave={e => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) finishDrag(e); }}
-          className={`relative flex items-start justify-start lg:justify-center-safe gap-2 sm:gap-3 overflow-x-auto px-6 sm:px-8 pt-[6px] pb-4 select-none ${
+          className={`relative flex items-start justify-start lg:justify-center-safe gap-0.5 overflow-x-auto pt-[6px] pb-4 select-none ${
             dragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
-          style={{ scrollbarWidth: 'none' }}
+          style={{ scrollbarWidth: 'none', paddingInline: `calc(${garmentSize} * 0.24)` }}
         >
           {items.map((item, idx) => {
             const isOpen = liveIdx === idx;
+            const trousers = item.categoryLabel === 'Quần';
 
             return (
               <div
                 key={item.id}
                 role="button"
                 tabIndex={0}
-                aria-label={item.name}
+                aria-label={item.previewOnly ? item.name + ' · Mẫu' : item.name}
                 aria-pressed={selectedIdx === idx}
                 ref={(el) => {
                   itemRefs.current[idx] = el;
@@ -181,32 +185,30 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                     e.preventDefault();
                     setSelectedIdx(idx);
                     setLiveIdx((cur) => (cur === idx ? null : idx));
-                    onSelectGarment?.(item);
+                    if (!item.previewOnly) onSelectGarment?.(item);
                   }
                 }}
                 onClick={() => {
                   if (ignoreClick.current) return;
                   setSelectedIdx(idx);
                   setLiveIdx((cur) => (cur === idx ? null : idx));
-                  onSelectGarment?.(item);
+                  if (!item.previewOnly) onSelectGarment?.(item);
                 }}
                 className="relative flex-none flex flex-col items-center cursor-pointer origin-top focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d45d8a] focus-visible:ring-offset-2 rounded-xl mix-blend-multiply"
                 style={{
-                  width: isOpen ? '220px' : '96px',
-                  marginLeft: isOpen ? '14px' : '0px',
-                  marginRight: isOpen ? '14px' : '0px',
+                  // Trousers have wider transparent margins. Narrow only their slot.
+                  width: trousers ? `calc(${garmentSize} * 0.78)` : garmentSize,
                   zIndex: isOpen ? 30 : 10,
                   transform: 'rotate(var(--sw, 0deg))',
-                  transition: reducedMotion ? 'none' :
-                    'width 420ms cubic-bezier(.22,1,.36,1), margin 420ms cubic-bezier(.22,1,.36,1)',
                 }}
               >
                 {/* Use the same full garment on the hanger and in its detail preview. */}
                 <motion.div
                   initial={false}
+                  style={{ width: garmentSize, height: `calc(70px + ${garmentSize} * 1.35)` }}
                   animate={{ rotateY: isOpen && !reducedMotion ? [0, -14, 0] : 0 }}
                   transition={{ duration: reducedMotion ? 0 : 0.42, ease: 'easeOut' }}
-                  className={`relative w-full h-[270px] sm:h-[315px] origin-top ${
+                  className={`relative flex-none origin-top ${
                     !item.available ? 'brightness-95 saturate-50 grayscale-[55%]' : ''
                   }`}
                 >
@@ -222,7 +224,11 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                           'linear-gradient(90deg, #6f4b5a 0%, #f3d5e1 45%, #8b5a6d 100%)',
                       }}
                     />
-                    <svg
+                    {trousers ? <svg viewBox="0 0 120 34" className="-mt-1 h-7 w-24 text-[#7c4d3a]" fill="currentColor">
+                      <path d="M60 3v21M10 24h100" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                      <rect x="21" y="19" width="9" height="15" rx="2" />
+                      <rect x="90" y="19" width="9" height="15" rx="2" />
+                    </svg> : <svg
                       viewBox="0 0 120 34"
                       className="-mt-1 h-7 w-24 text-[#7c4d3a]"
                       fill="none"
@@ -235,7 +241,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                         fill="#8a5640"
                         fillOpacity="0.18"
                       />
-                    </svg>
+                    </svg>}
                   </div>
 
                   <ProductImage
@@ -243,9 +249,10 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                     visualType={item.visualType}
                     alt={item.name}
                     draggable={false}
-                    className="absolute inset-0 h-full w-full object-contain object-top mix-blend-multiply pt-[58px] px-1.5 pb-4 motion-safe:transition-transform motion-safe:duration-500 ease-out pointer-events-none"
+                    className="absolute inset-0 h-full w-full object-contain object-top mix-blend-multiply pt-[58px] motion-safe:transition-transform motion-safe:duration-500 ease-out pointer-events-none"
                     style={{
-                      transform: isOpen ? 'scale(1.03)' : 'scale(0.95)',
+                      transformOrigin: '50% 74px',
+                      transform: isOpen ? 'scale(1.44)' : 'scale(1)',
                     }}
                   />
 
@@ -308,7 +315,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
           </motion.div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {onToggleAvailable && (
+            {!activeItem.previewOnly && onToggleAvailable && (
               <button
                 type="button"
                 onClick={() => onToggleAvailable(activeItem.id)}
@@ -324,7 +331,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                 {activeItem.available ? 'Đang sẵn sàng' : 'Đang giặt (Bật lại)'}
               </button>
             )}
-            {onConfirmWorn && (
+            {!activeItem.previewOnly && onConfirmWorn && (
               <button
                 type="button"
                 onClick={() => onConfirmWorn(activeItem.id)}
@@ -334,7 +341,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                 Đã mặc hôm nay
               </button>
             )}
-            {onSelectGarment && (
+            {!activeItem.previewOnly && onSelectGarment && (
               <button
                 type="button"
                 onClick={() => onSelectGarment(activeItem)}

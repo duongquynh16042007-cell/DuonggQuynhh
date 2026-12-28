@@ -18,10 +18,10 @@ type Props = {
 const circle = 'grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink hover:bg-wash';
 const number = (n: number) => String(n).padStart(2, '0');
 
-export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
+export function ShoppingRunway({ looks: catalog, listings, review, onBroken }: Props) {
+  const looks = catalog.slice(0, 5);
   const reduced = useReducedMotion();
   const [activeLookId, setActiveLookId] = useState(looks[0].id);
-  const [ring, setRing] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [selected, setSelected] = useState('');
@@ -132,15 +132,9 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
               <p className="mt-2 text-xs text-muted sm:text-sm">Chạm vào số để xem từng món.</p>
             </div>
             <div className="flex items-center gap-2">
-              {n > 1 && <div className="flex rounded-full border border-line bg-wash p-1 text-[11px] font-semibold">
-                {['Sàn diễn', 'Vòng 3D'].map((name, i) => (
-                  <button key={name} type="button" aria-pressed={ring === !!i}
-                    onClick={() => { setRing(!!i); setPlaying(false); }}
-                    className="min-h-7 cursor-pointer rounded-full px-3 text-muted aria-pressed:bg-brand-deep aria-pressed:text-white">
-                    {name}
-                  </button>
-                ))}
-              </div>}
+              {n > 1 && <span className="rounded-full bg-brand-deep px-3 py-1.5 text-[11px] font-semibold text-white">
+                Vòng 3D
+              </span>}
               <button ref={expand} type="button" className={circle} aria-label={zoom ? 'Đóng toàn màn hình' : 'Phóng to toàn màn hình'}
                 onClick={() => {
                   if (!zoom) previousHeight.current = stage.current?.offsetHeight ?? 0;
@@ -167,25 +161,26 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
                 let distance = (i - index + n) % n;
                 if (distance > n / 2) distance -= n;
                 const front = !distance;
-                const visible = front || Math.abs(distance) === 1;
-                const side = Math.sign(distance);
-                const x = ring ? 50 + side * 31 : front ? 58 : side < 0 ? 24 : 82;
-                const shrink = front ? 1 : ring ? 0.64 : side < 0 ? 0.74 : 0.46;
-                const lift = front ? 0 : ring ? 19 : side < 0 ? 10 : 38;
+                const rear = Math.abs(distance) === 2;
+                const x = Math.sign(distance) * (rear ? 20 : 34);
+                const shrink = front ? 1 : rear ? 0.46 : 0.68;
+                const lift = front ? 0 : rear ? 29 : 13;
                 return (
-                  <div key={look.id} data-side={visible ? side : 0} className="absolute h-[93%] origin-bottom"
+                  <div key={look.id} data-side={distance} className="absolute h-[min(93%,92cqw)] origin-bottom"
                     style={{
-                      pointerEvents: visible && !front ? 'auto' : 'none',
+                      pointerEvents: 'none',
                       aspectRatio: '9 / 16', maxHeight: zoom ? '72dvh' : '465px', left: '50%', bottom: '4%',
-                      opacity: visible ? front ? 1 : 0.36 : 0, zIndex: front ? 3 : visible ? 2 : 1,
-                      transform: 'translate3d(calc(-50% + ' + (x - 50) + 'cqw), ' + (-lift) + 'cqh, 0) scale(' + shrink + ')',
-                      filter: front ? 'none' : 'blur(2.6px)',
+                      opacity: front ? 1 : rear ? 0.28 : 0.46, zIndex: front ? 3 : rear ? 1 : 2,
+                      transform: 'translate3d(calc(-50% + ' + x + 'cqw), ' + (-lift) + 'cqh, 0) scale(' + shrink + ')',
+                      filter: front ? 'none' : rear ? 'blur(2.6px)' : 'blur(1.6px)',
                       transition: reduced ? 'none' : 'transform .44s cubic-bezier(.22,1,.36,1), opacity .28s, filter .32s',
                     }}>
                     <div className="absolute -bottom-[2%] left-[15%] h-[5%] w-[70%]"
                       style={{ background: 'radial-gradient(ellipse, rgba(53,26,32,.38), transparent 70%)' }}/>
                     <img src={look.image} draggable={false} alt={front ? look.title : ''} onError={() => onBroken(look.id)}
                       className="relative h-full w-full object-contain" />
+                    {/* Ignore the transparent side margins so the two rear models remain tappable. */}
+                    {!front && <div aria-hidden="true" className="pointer-events-auto absolute inset-y-0 inset-x-[24%]" />}
                     {front && look.pieces.map((piece, j) => {
                       const active = selected === piece.id || hot === piece.id;
                       return <button key={piece.id} type="button" aria-label={'Ghim ' + (j + 1) + ' · ' + piece.name}
@@ -259,7 +254,7 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
                   </span>
                   {open ? <Minus size={16} className="shrink-0 text-brand-deep"/> : <Plus size={16} className="shrink-0 text-muted"/>}
                 </button>
-                {!moving && !review && <div className="mt-2 ml-[78px] sm:ml-[92px]"><ShopLinks piece={piece} links={links}/></div>}
+                {!moving && !review && links.length > 0 && <div className="mt-2 ml-[78px] sm:ml-[92px]"><ShopLinks piece={piece} links={links}/></div>}
                 {review && !open && <button type="button" onClick={() => inspect(piece.id)}
                   aria-label={'Gắn link Shopee hoặc TikTok Shop cho ' + piece.name}
                   className="mt-1 ml-[78px] inline-flex min-h-7 cursor-pointer items-center gap-1.5 text-left text-[11px] font-semibold text-brand-deep hover:underline sm:ml-[92px]">

@@ -14,7 +14,11 @@ import { filterProducts, inWardrobe, platforms } from './shopping/products';
 const approved = completeLooks(looks, reviewedListings);
 const review = typeof window !== 'undefined' && (import.meta.env.DEV || import.meta.env.MODE === 'shopping-preview') &&
   ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) && approved.length === 0;
-const catalog = review ? looks : approved;
+// Model photos can be shown without a merchant link. Keep purchase actions
+// limited to outfits with a complete set of verified listings.
+const catalog = [...approved, ...looks.filter(look => !approved.includes(look))];
+const approvedPieces = new Set(approved.flatMap(look => look.pieces.map(piece => piece.id)));
+const purchaseLinks = reviewedListings.filter(link => approvedPieces.has(link.pieceId));
 
 export const ShoppingPage: React.FC = () => {
   const { user, wardrobe: allItems } = useAppStore();
@@ -69,7 +73,7 @@ export const ShoppingPage: React.FC = () => {
 
       {available.length ? (
         <ShoppingRunway key={available.map(look => look.id).join('/')} looks={available}
-          review={review} listings={reviewedListings}
+          review={review} listings={purchaseLinks}
           onBroken={id => setBroken(prev => prev.includes(id) ? prev : [...prev, id])} />
       ) : (
         <div role="status" className="rounded-[26px] border border-line bg-white px-4 py-12 text-center shadow-xs">

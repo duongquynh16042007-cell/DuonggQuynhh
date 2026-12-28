@@ -3,8 +3,8 @@ import type { Weather } from '../context/useWeather';
 const messages = {
   loading: 'Đang cập nhật dự báo…',
   permission: 'Cần vị trí thiết bị để xem thời tiết tại khu vực của bạn.',
-  denied: 'Vị trí đang tắt. Bạn vẫn có thể phối đồ theo phong cách.',
-  offline: 'Chưa lấy được dự báo. Bạn vẫn có thể phối đồ.',
+  denied: 'Bật quyền vị trí cho trang này trong trình duyệt và thiết bị, rồi thử lại.',
+  offline: 'Chưa lấy được dự báo. Hãy kiểm tra định vị và kết nối mạng.',
   unsupported: 'Thiết bị chưa hỗ trợ định vị trên trang này.',
 };
 

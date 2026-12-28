@@ -1,5 +1,5 @@
 import { looks as photographedLooks, slotNames } from '../pages/shopping/looks';
-import { piecePhoto } from './productPhotos';
+import { catalogPhoto, piecePhoto } from './productPhotos';
 import { Outfit, WardrobeItem } from '../types/smartOutfit';
 import type { RunwayLook, RunwayPiece } from '../components/RunwayLookbookStage';
 import { RailGarmentItem } from '../components/WardrobeRailStage';
@@ -20,20 +20,45 @@ export function styleLabel(name: string) {
 }
 
 export function buildWardrobeRailItems(wardrobe: WardrobeItem[]): RailGarmentItem[] {
-  const tops = wardrobe.filter((w) => w.category === 'top');
-  const source = tops.length > 0 ? tops : wardrobe.slice(0, 6);
-
-  return source.map(item => ({
+  const toHanger = (item: WardrobeItem): RailGarmentItem => ({
     id: item.item_id,
     name: item.name,
     subtitle: `${styleLabel(item.style_name)} · ${FORMALITY_LABEL[item.formality]}`,
-    categoryLabel: item.category === 'top' ? 'Áo' : item.category === 'bottom' ? 'Quần' : 'Giày',
+    categoryLabel: item.category === 'top' ? 'Áo' : 'Quần',
     frontImage: item.image_url,
     visualType: item.visual_type,
     available: item.available,
     tagText: item.size || 'SẴN',
     metaText: `${WARMTH_LABEL[item.warmth]}${item.last_worn_at ? ' · Đã mặc gần đây' : ' · Mới luân phiên'}`,
-  }));
+  });
+  const tops = wardrobe.filter(item => item.category === 'top').map(toHanger);
+  const bottoms = wardrobe.filter(item => item.category === 'bottom').map(toHanger);
+
+  // Small wardrobes can preview the existing photographed looks on the rail.
+  // Samples never become WardrobeItems and have no editing or laundry actions.
+  const seen = new Set([...tops, ...bottoms].map(item => catalogPhoto(item.frontImage ?? '')));
+  for (const look of photographedLooks) {
+    if (tops.length && bottoms.length && tops.length + bottoms.length >= 7) break;
+    const first = tops.length <= bottoms.length ? 'top' : 'bottom';
+    for (const slot of [first, first === 'top' ? 'bottom' : 'top'] as const) {
+      if (tops.length && bottoms.length && tops.length + bottoms.length >= 7) break;
+      const piece = look.pieces[slot === 'top' ? 0 : 1];
+      const image = piecePhoto(look.id, slot);
+      if (seen.has(image)) continue;
+      seen.add(image);
+      (slot === 'top' ? tops : bottoms).push({
+        id: 'preview-' + piece.id, name: piece.name, subtitle: piece.description,
+        categoryLabel: slotNames[slot], frontImage: image, visualType: piece.visual,
+        tagText: 'Mẫu', available: true, previewOnly: true, metaText: 'Mẫu tham khảo',
+      });
+    }
+  }
+  const items: RailGarmentItem[] = [];
+  for (let i = 0; i < Math.max(tops.length, bottoms.length); i++) {
+    if (tops[i]) items.push(tops[i]);
+    if (bottoms[i]) items.push(bottoms[i]);
+  }
+  return items;
 }
 
 type TopSilhouetteKind = 'hoodie' | 'sweater' | 'shirt' | 'tee' | 'blazer' | 'polo';

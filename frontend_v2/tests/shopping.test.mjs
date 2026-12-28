@@ -115,3 +115,21 @@ test('render three distinct purchases in a single verified look, no unverified p
   assert.match(preview, /Vòng 3D/);
   assert.equal(preview.match(/Gắn link Shopee hoặc TikTok Shop cho/g)?.length, 3);
 });
+
+test('shopping ring displays five looks with matching steps and no diagonal view switch', async () => {
+  const { ShoppingRunway } = await vite.ssrLoadModule('/src/pages/shopping/ShoppingRunway.tsx');
+  for (const review of [true, false]) {
+    const html = renderToStaticMarkup(createElement(ShoppingRunway, {
+      looks, review, listings: [], onBroken() {},
+    }));
+    assert.equal((html.match(/aria-label="Bộ 0\d · /g) ?? []).length, 5);
+    assert.equal((html.match(/aria-label="Ghim /g) ?? []).length, 3);
+    assert.deepEqual([...html.matchAll(/data-side="(-?\d+)"/g)].map(m => Number(m[1])), [0,1,2,-2,-1]);
+    assert.doesNotMatch(html, />Sàn diễn<|Bộ 06 ·|<a /);
+    assert.match(html, />Vòng 3D</);
+    if (!review) assert.doesNotMatch(html, /Gắn link/);
+    for (const item of looks.slice(0, 5)) assert.ok(html.includes(item.image));
+    assert.ok(!html.includes(looks[5].image));
+  }
+  assert.equal(looks.length, 6);
+});
