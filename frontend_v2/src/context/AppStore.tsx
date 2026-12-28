@@ -1,3 +1,4 @@
+import { useWeather, type Weather } from './useWeather';
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { STORAGE_KEY, freshProfiles, readProfiles, makeVerifier, type LocalProfiles, type Profile } from './localProfiles';
 import {
@@ -24,13 +25,6 @@ interface PendingRegistration {
   email: string;
 }
 
-interface WeatherState {
-  temperature_c: number;
-  rain_probability: number; // 0..1
-  city: string;
-  source: 'api' | 'manual';
-}
-
 interface AppStoreValue {
   page: AppPage;
   setPage: (p: AppPage) => void;
@@ -39,8 +33,8 @@ interface AppStoreValue {
   wardrobe: WardrobeItem[];
   records: SelectionRecord[];
   events: ResearchEvent[];
-  weather: WeatherState;
-  setWeather: React.Dispatch<React.SetStateAction<WeatherState>>;
+  weather: Weather;
+  requestWeather: () => void;
   algoVersion: AlgoVersion;
   setAlgoVersion: (v: AlgoVersion) => void;
   blindMode: boolean;
@@ -106,12 +100,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [records, setRecords] = useState<SelectionRecord[]>([]);
   const [events, setEvents] = useState<ResearchEvent[]>([]);
 
-  const [weather, setWeather] = useState<WeatherState>({
-    temperature_c: 24,
-    rain_probability: 0.35,
-    city: 'Hà Nội',
-    source: 'api',
-  });
+  const { weather, requestWeather } = useWeather(!!user && (page === 'home' || page === 'studio'));
   const [algoVersion, setAlgoVersion] = useState<AlgoVersion>('v3.0');
   const [blindMode, setBlindMode] = useState<boolean>(false);
 
@@ -238,7 +227,6 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setWardrobe([]);
     setRecords([]);
     setEvents([]);
-    setWeather({ temperature_c: 24, rain_probability: 0.35, city: 'Hà Nội', source: 'api' });
     setUser(null);
     setPage('landing');
   };
@@ -354,7 +342,7 @@ export const AppStoreProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         records,
         events,
         weather,
-        setWeather,
+        requestWeather,
         algoVersion,
         setAlgoVersion,
         blindMode,

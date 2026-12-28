@@ -8,7 +8,7 @@ export type Warmth = 'light' | 'medium' | 'warm' | 'unknown';
 
 export type RainSuitability = 'low' | 'medium' | 'high' | 'unknown';
 
-export type Occasion = 'study' | 'presentation' | 'leisure';
+export type Occasion = 'any' | 'study' | 'presentation' | 'leisure';
 
 export type StyleTag =
   | 'trang_trong'
@@ -67,7 +67,7 @@ export interface OutfitContext {
   gender: Gender;
   temperature_c: number | null;
   rain_probability: number | null; // 0 to 1
-  weather_source: 'manual' | 'api';
+  weather_source: 'manual' | 'api' | 'unavailable';
   observed_at: string;
   reference_time: string;
   chat_note?: string;

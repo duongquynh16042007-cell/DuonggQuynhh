@@ -1,3 +1,4 @@
+import type { Silhouette } from '../engine/productRecognition';
 import type { Category } from '../types/smartOutfit';
 
 const framing = 'Chụp trọn một món, chừa nền trống quanh cả bốn cạnh.';
@@ -10,7 +11,7 @@ const shapeError = {
 
 // Conservative local screen for isolated product photos, not a fabric classifier.
 // Work on a small uniform scale, keeping the original aspect ratio.
-export function checkPhoto(source: HTMLCanvasElement | HTMLImageElement, category?: Category) {
+export function checkPhoto(source: HTMLCanvasElement | HTMLImageElement, category?: Category, onShape?: (shape: Silhouette) => void) {
   const w = source instanceof HTMLImageElement ? source.naturalWidth : source.width;
   const h = source instanceof HTMLImageElement ? source.naturalHeight : source.height;
   if (Math.min(w, h) < 96 || Math.max(w, h) / Math.min(w, h) > 4) return framing;
@@ -23,10 +24,10 @@ export function checkPhoto(source: HTMLCanvasElement | HTMLImageElement, categor
   ctx.fillStyle = 'white';
   ctx.fillRect(0, 0, sample.width, sample.height);
   ctx.drawImage(source, 0, 0, sample.width, sample.height);
-  return qualityError(ctx.getImageData(0, 0, sample.width, sample.height), category);
+  return qualityError(ctx.getImageData(0, 0, sample.width, sample.height), category, onShape);
 }
 
-export function qualityError({ data, width: w, height: h }: Pick<ImageData, 'data' | 'width' | 'height'>, category?: Category) {
+export function qualityError({ data, width: w, height: h }: Pick<ImageData, 'data' | 'width' | 'height'>, category?: Category, onShape?: (shape: Silhouette) => void) {
   const rim: number[] = [];
   for (let x = 0; x < w; x++) rim.push(x, (h - 1) * w + x);
   for (let y = 1; y < h - 1; y++) rim.push(y * w, y * w + w - 1);
@@ -130,5 +131,6 @@ export function qualityError({ data, width: w, height: h }: Pick<ImageData, 'dat
     }
     if (creases > samples * .085) return 'Bề mặt có nhiều nếp hoặc vùng tối. Hãy làm phẳng đồ và chụp lại dưới ánh sáng đều.';
   }
+  onShape?.({ ...shape, aspect: ratio, sleeveFraction: sleeves / height });
   return null;
 }

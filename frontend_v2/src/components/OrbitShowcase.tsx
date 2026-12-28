@@ -1,3 +1,4 @@
+import { useStageVisible } from './stageMotion';
 import { ProductImage } from './ProductImage';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -33,6 +34,8 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
   const [dragging, setDragging] = useState(false);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const visible = useStageVisible(containerRef);
+  const wake = useRef(() => {});
   const stageRef = useRef<HTMLDivElement | null>(null);
   const shoeRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const ridgeRefs = useRef<Array<HTMLSpanElement | null>>([]);
@@ -66,6 +69,7 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
   );
 
   useEffect(() => {
+    if (!visible || !n) return;
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     let raf = 0;
     let lastTs = 0;
@@ -76,7 +80,7 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
       lastTs = ts;
 
       const goal = draggingRef.current ? dragValRef.current : targetRef.current;
-      const smooth = draggingRef.current ? 0.09 : 0.44;
+      const smooth = draggingRef.current ? 0.064 : 0.23;
       const omega = 2 / smooth;
       const xStep = omega * dt;
       const e = 1 / (1 + xStep + 0.48 * xStep * xStep + 0.235 * xStep * xStep * xStep);
@@ -138,9 +142,9 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
               ? Math.max(0.38, 1 - 0.32 * ad)
               : Math.max(0.42, 1 - 0.3 * ad);
           const op = ad >= maxVisibleAd ? 0 : clamp(1 - Math.max(0, ad - fadeStart) / fadeSpan, 0, 1);
-          const bob = !reduceMotion.matches && ad < 0.55 ? Math.sin(ts / 680) * (mobile ? 4 : 6) * (1 - ad * 1.8) : 0;
 
-          shoeEl.style.transform = `translate3d(${x.toFixed(1)}px, ${(y + bob).toFixed(1)}px, 0) translate(-50%, -56%) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+          shoeEl.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -56%) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
           shoeEl.style.opacity = op.toFixed(3);
           shoeEl.style.visibility = op <= 0.01 ? 'hidden' : 'visible';
           shoeEl.style.zIndex = String(100 - Math.round(ad * 10));
@@ -174,26 +178,43 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
         }
       }
 
-      raf = requestAnimationFrame(tick);
+      const moving = Math.abs(goal - vRef.current) > .0003 || Math.abs(velRef.current) > .001;
+      raf = !reduceMotion.matches && moving ? requestAnimationFrame(tick) : 0;
     };
 
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [idxOf, n, wrapD]);
+    wake.current = () => {
+      if (raf) return;
+      lastTs = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    const resize = new ResizeObserver(wake.current);
+    if (stageRef.current) resize.observe(stageRef.current);
+    reduceMotion.addEventListener('change', wake.current);
+    wake.current();
+    return () => {
+      resize.disconnect();
+      reduceMotion.removeEventListener('change', wake.current);
+      cancelAnimationFrame(raf);
+      wake.current = () => {};
+    };
+  }, [idxOf, n, wrapD, visible]);
 
   const stepOrbit = (dir: number) => {
     targetRef.current = Math.round(targetRef.current) + dir;
+    wake.current();
   };
 
   const goToIndex = (i: number) => {
     const d = wrapD(i - targetRef.current);
     targetRef.current = Math.round(targetRef.current + d);
+    wake.current();
   };
 
   const startDrag = (clientX: number, wheelMode: boolean) => {
     draggingRef.current = true;
     setDragging(true);
     dragValRef.current = vRef.current;
+    wake.current();
     dragStartRef.current = { x: clientX, startV: vRef.current, wheelMode };
   };
 
@@ -203,6 +224,7 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
     const dx = clientX - st.x;
     const sensitivity = st.wheelMode ? 95 : 190;
     dragValRef.current = st.startV - dx / sensitivity;
+    wake.current();
   };
 
   const endDrag = () => {
@@ -211,6 +233,7 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
     setDragging(false);
     dragStartRef.current = null;
     targetRef.current = Math.round(dragValRef.current);
+    wake.current();
   };
 
   const active = items[activeIdx] || items[0];
@@ -224,7 +247,7 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
       onPointerMove={(e) => moveDrag(e.clientX)}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
-      onPointerLeave={endDrag}
+      onLostPointerCapture={endDrag}
       className="relative isolate z-0 flex flex-col lg:block lg:h-[640px] rounded-[32px] border border-[#f3d5e1] bg-gradient-to-br from-[#ffffff] via-[#fff7fa] to-[#fbdce8] overflow-hidden shadow-[0_24px_70px_-30px_rgba(212,93,138,0.25)] select-none"
     >
       {/* Orbital Stage: dedicated upper area on <1024px, full editorial canvas on >=1024px */}
@@ -232,6 +255,8 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
         ref={stageRef}
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest('button[data-shoe-btn]')) return;
+          if (!e.isPrimary || e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
           startDrag(e.clientX, false);
         }}
         className={`relative w-full h-[270px] sm:h-[320px] shrink-0 overflow-hidden touch-pan-y lg:absolute lg:inset-0 lg:h-full z-10 ${
@@ -379,6 +404,8 @@ export const OrbitShowcase: React.FC<OrbitShowcaseProps> = ({ items, onAddToWard
                 <div
                   onPointerDown={(e) => {
                     e.stopPropagation();
+                    if (!e.isPrimary || e.button !== 0) return;
+                    e.currentTarget.setPointerCapture(e.pointerId);
                     startDrag(e.clientX, true);
                   }}
                   className="relative h-7 w-[min(200px,43vw)] sm:w-[220px] rounded-full bg-[#c94f80]/12 p-1 shadow-[inset_0_0_0_1px_rgba(201,79,128,0.22)] cursor-grab active:cursor-grabbing touch-none"

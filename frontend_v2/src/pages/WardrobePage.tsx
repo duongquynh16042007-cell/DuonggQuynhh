@@ -1,3 +1,4 @@
+import { recognizeProduct, type Silhouette } from '../engine/productRecognition';
 import { ProductImage } from '../components/ProductImage';
 import { checkPhoto } from '../components/photoQuality';
 import { validImageFile } from '../components/validImageFile';
@@ -115,6 +116,7 @@ export const WardrobePage: React.FC = () => {
   const [reading, setReading] = useState(false);
   const [requestingCamera, setRequestingCamera] = useState(false);
   const mediaRequest = useRef(0);
+  const explicitType = useRef(false);
   const [presetApplied, setPresetApplied] = useState(false);
 
   const [cameraCountdown, setCameraCountdown] = useState<number | null>(null);
@@ -181,6 +183,7 @@ export const WardrobePage: React.FC = () => {
     clearTimers();
     setEditingItem(null);
     setInputTab(tab);
+    explicitType.current = false;
     setName('');
     setCategory('top');
     setVisualType('polo');
@@ -204,6 +207,7 @@ export const WardrobePage: React.FC = () => {
   const openEditModal = (item: WardrobeItem) => {
     setEditingItem(item);
     setInputTab('upload');
+    explicitType.current = true;
     setName(item.name);
     setCategory(item.category);
     setVisualType(item.visual_type);
@@ -232,6 +236,7 @@ export const WardrobePage: React.FC = () => {
 
   const applyKagglePreset = (item: KaggleCatalogItem) => {
     setMediaError('');
+    explicitType.current = true;
     setName(item.name);
     setCategory(item.category);
     setVisualType(item.visual_type);
@@ -266,7 +271,7 @@ export const WardrobePage: React.FC = () => {
 
   // Inspect the exact file that will be stored. Closing the dialog or switching
   // tabs invalidates outstanding decodes, including a pending camera frame.
-  const savePreview = async (photo: string) => {
+  const savePreview = async (photo: string, fileName = '') => {
     const request = mediaRequest.current;
     setReading(true);
     try {
@@ -274,12 +279,22 @@ export const WardrobePage: React.FC = () => {
       image.src = photo;
       await image.decode();
       if (request !== mediaRequest.current) return;
-      const issue = checkPhoto(image, category);
+      let shape: Silhouette | undefined;
+      const issue = checkPhoto(image, explicitType.current ? category : undefined, value => { shape = value; });
       if (issue) {
         setMediaError(issue);
         return;
       }
-      setPhotoReview({ category, approved: false });
+      const inferred = shape && !explicitType.current ? recognizeProduct(shape, name.trim() || fileName) : undefined;
+      const slot = inferred?.category ?? category;
+      if (inferred) {
+        const options = VISUAL_BY_CATEGORY[slot];
+        const best = options.find(opt => opt.id === inferred.visual) ?? options[0];
+        setCategory(slot);
+        setVisualType(best.id);
+        setStyleName(best.style);
+      }
+      setPhotoReview({ category: slot, approved: false });
       setUploadedPreview(photo);
       setDatasetId(undefined);
       setPresetApplied(false);
@@ -307,7 +322,7 @@ export const WardrobePage: React.FC = () => {
       const image = new Image();
       image.src = url;
       await image.decode();
-      if (request === mediaRequest.current) await savePreview(captureFrame(image, image.naturalWidth, image.naturalHeight));
+      if (request === mediaRequest.current) await savePreview(captureFrame(image, image.naturalWidth, image.naturalHeight), file.name);
     } catch {
       if (request === mediaRequest.current) setMediaError('Không đọc được ảnh. Hãy chọn tệp khác.');
     } finally {
@@ -947,7 +962,7 @@ export const WardrobePage: React.FC = () => {
                       </div>
 
                       <div className="flex flex-col gap-2">
-                        <p className="text-xs leading-relaxed text-muted">Chọn đúng loại trang phục. Trải phẳng một món trên nền trơn, chừa khoảng trống quanh bốn cạnh.</p>
+                        <p className="text-xs leading-relaxed text-muted">Trải phẳng một món trên nền trơn, chừa khoảng trống quanh bốn cạnh.</p>
                         <label className="focus-within:ring-2 flex items-center justify-center gap-2 rounded-2xl border border-[#d45d8a]/40 bg-white px-4 py-2.5 text-xs font-semibold text-[#c94f80] hover:bg-[#fce8f0] transition-colors cursor-pointer">
                           <Upload className="h-4 w-4" />
                           {reading ? 'Đang đọc ảnh…' : 'Chọn ảnh từ thiết bị'}
@@ -1058,7 +1073,7 @@ export const WardrobePage: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-semibold text-[#2e1a22] mb-1">
-                        Tên trang phục gợi nhớ <span className="text-[#d45d8a]">*</span>
+                        Tên trang phục <span className="text-[#d45d8a]">*</span>
                       </label>
                       <input
                       type="text" aria-label="Tên trang phục" pattern=".*\S.*" maxLength={100}
@@ -1078,6 +1093,7 @@ export const WardrobePage: React.FC = () => {
                         value={category}
                         onChange={(e) => {
                           const c = e.target.value as Category;
+                          explicitType.current = true;
                           setCategory(c);
                           const first = VISUAL_BY_CATEGORY[c][0];
                           setVisualType(first.id);
@@ -1099,6 +1115,7 @@ export const WardrobePage: React.FC = () => {
                         value={visualType}
                         onChange={(e) => {
                           const v = e.target.value as GarmentVisualType;
+                          explicitType.current = true;
                           setVisualType(v);
                           const found = VISUAL_BY_CATEGORY[category].find((x) => x.id === v);
                           if (found) setStyleName(found.style);

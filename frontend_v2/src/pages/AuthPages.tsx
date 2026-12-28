@@ -1,3 +1,4 @@
+import { useStageVisible } from '../components/stageMotion';
 import { dialogFocus } from '../components/dialogFocus';
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -17,24 +18,26 @@ import { useAppStore } from '../context/AppStore';
 import { LANDING_RUNWAY_LOOKS } from '../data/runwayMedia';
 
 const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
+  const panel = React.useRef<HTMLDivElement>(null);
+  const visible = useStageVisible(panel);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !visible) return;
     const id = setInterval(() => setIdx((i) => (i + 1) % LANDING_RUNWAY_LOOKS.length), 3600);
     return () => clearInterval(id);
-  }, [playing]);
+  }, [playing, visible]);
 
   const look = LANDING_RUNWAY_LOOKS[idx];
   const nextLook = LANDING_RUNWAY_LOOKS[(idx + 1) % LANDING_RUNWAY_LOOKS.length];
   const farLook = LANDING_RUNWAY_LOOKS[(idx + 2) % LANDING_RUNWAY_LOOKS.length];
 
   return (
-    <div className="relative hidden lg:flex flex-col justify-between rounded-[32px] border border-[#f3d5e1] bg-gradient-to-b from-[#fffafc] via-[#fff5f9] to-[#fce4ee] p-9 text-[#2e1a22] overflow-hidden shadow-sm">
+    <div ref={panel} className="relative hidden lg:flex flex-col justify-between rounded-[32px] border border-[#f3d5e1] bg-gradient-to-b from-[#fffafc] via-[#fff5f9] to-[#fce4ee] p-9 text-[#2e1a22] overflow-hidden shadow-sm">
       <div className="relative z-10">
         <span className="inline-flex items-center gap-2 rounded-full bg-[#fce8f0] border border-[#f3d5e1] px-3.5 py-1.5 text-[11px] font-mono-num font-bold uppercase tracking-wider text-[#c94f80]">
           <Sparkles className="h-3.5 w-3.5 text-[#d45d8a]" />
-          Smart Outfit · Pastel Pink Runway
+          Smart Outfit
         </span>
         <h2 className="mt-4 text-3xl font-extrabold tracking-tight leading-snug">
           {mode === 'login' ? (
@@ -75,12 +78,12 @@ const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) =
           transition={{ duration: 0.65 }}
           className="pointer-events-none absolute bottom-5 right-[22%] h-[255px] w-auto object-contain blur-[1.4px]"
         />
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false}>
           <motion.div
             key={look.id}
-            initial={{ opacity: 0, x: 36, scale: 0.92, filter: 'blur(4px)' }}
-            animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, x: -50, scale: 1.06, filter: 'blur(5px)' }}
+            initial={{ opacity: 0, x: 45, scale: 0.92 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -45, scale: 1.03 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="absolute bottom-2 left-[8%] h-[312px] inline-block"
           >

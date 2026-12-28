@@ -1,7 +1,8 @@
+import { useStageVisible } from '../../components/stageMotion';
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Expand, Link2, Minus, Pause, Play, Plus, X } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 import { dialogFocus } from '../../components/dialogFocus';
 import { type Look, slotNames } from './looks';
 import { type Listing, verifiedFor } from './catalog';
@@ -26,9 +27,11 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
   const [selected, setSelected] = useState('');
   const [hot, setHot] = useState('');
   const [moving, setMoving] = useState(false);
-  const [dragOffset, setDragOffset] = useState(0);
+  const dragX = useMotionValue(0);
+  const offset = useSpring(dragX, { stiffness: 580, damping: 47, mass: 0.9 });
   const pointer = useRef<{ id: number; start: number; side: number } | null>(null);
   const stage = useRef<HTMLElement>(null);
+  const inView = useStageVisible(stage, zoom);
   const expand = useRef<HTMLButtonElement>(null);
   const previousHeight = useRef(0);
   const rows = useRef(new Map<string, HTMLDivElement>());
@@ -59,10 +62,10 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
   }, [activeLookId, moving]);
 
   useEffect(() => {
-    if (!playing || n < 2 || selected) return;
+    if (!inView || !playing || n < 2 || selected || pointer.current) return;
     const timer = window.setTimeout(() => choose(index + 1), 5200);
     return () => window.clearTimeout(timer);
-  }, [playing, current.id, selected, n]);
+  }, [playing, current.id, selected, n, inView]);
 
   useEffect(() => {
     const stop = () => { if (document.hidden) setPlaying(false); };
@@ -100,7 +103,8 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
       else if (Math.abs(delta) < 8 && pointer.current.side) choose(index + pointer.current.side);
     }
     pointer.current = null;
-    setDragOffset(0);
+    dragX.set(0);
+    e.currentTarget.style.cursor = 'grab';
   }
 
   const content = (
@@ -150,11 +154,15 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
 
           <div className={'relative my-2 min-h-0 flex-1 ' + (zoom ? 'min-h-[54dvh] sm:min-h-[62dvh]' : 'min-h-[320px] sm:min-h-[390px] lg:min-h-[380px] xl:min-h-[414px]')}>
             <div className="absolute inset-0 touch-pan-y select-none overflow-hidden"
-              style={{ cursor: n > 1 ? (dragOffset ? 'grabbing' : 'grab') : undefined }}
+              style={{ cursor: n > 1 ? 'grab' : undefined, containerType: 'size' }}
               onPointerDown={dragStart} onPointerMove={e => {
-                if (pointer.current?.id === e.pointerId) setDragOffset(Math.max(-85, Math.min(85, e.clientX - pointer.current.start)));
+                if (pointer.current?.id === e.pointerId && !reduced) {
+                  e.currentTarget.style.cursor = 'grabbing';
+                  dragX.set(Math.max(-90, Math.min(90, e.clientX - pointer.current.start)));
+                }
               }}
               onPointerUp={dragEnd} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd}>
+              <motion.div className="absolute inset-0" style={{ x: reduced ? 0 : offset }}>
               {looks.map((look, i) => {
                 let distance = (i - index + n) % n;
                 if (distance > n / 2) distance -= n;
@@ -168,11 +176,11 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
                   <div key={look.id} data-side={visible ? side : 0} className="absolute h-[93%] origin-bottom"
                     style={{
                       pointerEvents: visible && !front ? 'auto' : 'none',
-                      aspectRatio: '9 / 16', maxHeight: zoom ? '72dvh' : '465px', left: x + '%', bottom: (4 + lift) + '%',
+                      aspectRatio: '9 / 16', maxHeight: zoom ? '72dvh' : '465px', left: '50%', bottom: '4%',
                       opacity: visible ? front ? 1 : 0.36 : 0, zIndex: front ? 3 : visible ? 2 : 1,
-                      transform: 'translateX(calc(-50% + ' + dragOffset + 'px)) scale(' + shrink + ')',
+                      transform: 'translate3d(calc(-50% + ' + (x - 50) + 'cqw), ' + (-lift) + 'cqh, 0) scale(' + shrink + ')',
                       filter: front ? 'none' : 'blur(2.6px)',
-                      transition: reduced || dragOffset ? 'none' : 'left .42s ease, bottom .42s ease, transform .42s ease, opacity .3s, filter .38s',
+                      transition: reduced ? 'none' : 'transform .44s cubic-bezier(.22,1,.36,1), opacity .28s, filter .32s',
                     }}>
                     <div className="absolute -bottom-[2%] left-[15%] h-[5%] w-[70%]"
                       style={{ background: 'radial-gradient(ellipse, rgba(53,26,32,.38), transparent 70%)' }}/>
@@ -193,6 +201,7 @@ export function ShoppingRunway({ looks, listings, review, onBroken }: Props) {
                   </div>
                 );
               })}
+              </motion.div>
             </div>
           </div>
 

@@ -1,5 +1,7 @@
+import { looks as photographedLooks, slotNames } from '../pages/shopping/looks';
+import { piecePhoto } from './productPhotos';
 import { Outfit, WardrobeItem } from '../types/smartOutfit';
-import { RunwayLook } from '../components/RunwayLookbookStage';
+import type { RunwayLook, RunwayPiece } from '../components/RunwayLookbookStage';
 import { RailGarmentItem } from '../components/WardrobeRailStage';
 import { OrbitShoeItem } from '../components/OrbitShowcase';
 import { FORMALITY_LABEL, OCCASION_LABEL, WARMTH_LABEL } from '../engine/recommender';
@@ -11,286 +13,6 @@ export const RUNWAY_MODEL_IMAGES = [
   './runway/models/look-4.png',
   './runway/models/look-5.png',
   './runway/models/look-6.png',
-];
-
-// Mỗi bộ Look trên Sàn diễn đều hiển thị 3 ảnh đồ thật tách riêng không người mẫu!
-export const LANDING_RUNWAY_LOOKS: RunwayLook[] = [
-  {
-    id: 'look-city',
-    indexLabel: '01',
-    title: 'Studio Grey · Đi học',
-    occasionTag: 'Đi học · Giảng đường',
-    weatherTag: '18°C · Se lạnh',
-    scoreLabel: 'S3 = 0.91',
-    decisionTimeLabel: 'Chốt nhanh trong 11.2 giây · v3.0',
-    versionLabel: 'v3.0 Cá nhân hóa',
-    modelImage: './runway/models/look-1.png',
-    summaryNote:
-      'Phối tông xám – xanh navy – sneaker trắng xám: áo hoodie xám tro ấm áp, quần xanh navy dáng suông và sneaker tối giản (Kaggle #38577, #54518).',
-    pieces: [
-      {
-        id: 'p1-1',
-        slotLabel: '01 · Hoodie · Studio',
-        name: 'Áo Hoodie Xám Tro Nỉ Ấm',
-        subtitle: 'Giữ ấm tốt · Học đường · Tối giản',
-        image: './runway/rail/hoodie-front.webp',
-        swatchHex: '#8C9296',
-        pinX: 48,
-        pinY: 32,
-      },
-      {
-        id: 'p1-2',
-        slotLabel: '02 · Quần Suông · Kaggle #38577',
-        name: 'Quần Xanh Navy Dáng Suông',
-        subtitle: 'Độ bền cao · Đi mưa tốt',
-        image: './fashion-dataset/isolated/pants_navy_straight.jpg',
-        visualType: 'jeans',
-        swatchHex: '#293142',
-        pinX: 50,
-        pinY: 62,
-      },
-      {
-        id: 'p1-3',
-        slotLabel: '03 · Sneaker · Kaggle #54518',
-        name: 'Giày Sneaker Da Trắng Tối Giản',
-        subtitle: 'F-Sports · Phối sọc xám dễ đi cả ngày',
-        image: './fashion-dataset/shoe_white_sneaker.jpg',
-        swatchHex: '#F6F5F0',
-        pinX: 56,
-        pinY: 93,
-      },
-    ],
-  },
-  {
-    id: 'look-campus',
-    indexLabel: '02',
-    title: 'Minimal White · Mát mẻ',
-    occasionTag: 'Đi học · Năng động',
-    weatherTag: '26°C · Nắng nhẹ',
-    scoreLabel: 'S2 = 0.88',
-    decisionTimeLabel: 'Chốt nhanh trong 13.4 giây · v2.0',
-    versionLabel: 'v2.0 Ngữ cảnh mềm',
-    modelImage: './runway/models/look-2.png',
-    summaryNote:
-      'Tối ưu độ thoáng mát cho ngày 26°C với áo sáng màu Oxford, quần xám khói thanh lịch và sneaker trắng phối đế đen sạch mắt (Kaggle #12357, #7507, #54518).',
-    pieces: [
-      {
-        id: 'p2-1',
-        slotLabel: '01 · Sơ Mi · Kaggle #12357',
-        name: 'Áo Sơ Mi Oxford Trắng Xanh Nhạt',
-        subtitle: 'Reid & Taylor · Mỏng mát · Dễ phối',
-        image: './fashion-dataset/isolated/shirt_white_oxford.jpg',
-        swatchHex: '#EEF3FA',
-        pinX: 50,
-        pinY: 32,
-      },
-      {
-        id: 'p2-2',
-        slotLabel: '02 · Quần Xám · Kaggle #7507',
-        name: 'Quần Ống Đứng Xám Khói Thanh Lịch',
-        subtitle: 'Phong cách Học đường / Tối giản',
-        image: './fashion-dataset/isolated/pants_slate_grey.jpg',
-        visualType: 'chinos',
-        swatchHex: '#4E5161',
-        pinX: 49,
-        pinY: 64,
-      },
-      {
-        id: 'p2-3',
-        slotLabel: '03 · Sneaker · Kaggle #54518',
-        name: 'Giày Sneaker Da Trắng Tối Giản',
-        subtitle: 'F-Sports · Đế đen · Nhẹ chân',
-        image: './fashion-dataset/shoe_white_sneaker.jpg',
-        swatchHex: '#F6F5F0',
-        pinX: 50,
-        pinY: 94,
-      },
-    ],
-  },
-  {
-    id: 'look-gallery',
-    indexLabel: '03',
-    title: 'Forest Atelier · Se lạnh',
-    occasionTag: 'Đi học · Cuối tuần',
-    weatherTag: '18°C · Se lạnh',
-    scoreLabel: 'S3 = 0.94',
-    decisionTimeLabel: 'Chốt nhanh trong 9.8 giây · v3.0',
-    versionLabel: 'v3.0 Thói quen + Luân phiên',
-    modelImage: './runway/models/look-3.png',
-    summaryNote:
-      'Gợi ý tông trầm ấm ngày se lạnh: áo hoodie rêu đậm Atelier phối quần ống suông xám than và giày da nâu đậm chống nước (Kaggle #30604, #4183).',
-    pieces: [
-      {
-        id: 'p3-1',
-        slotLabel: '01 · Hoodie · Studio',
-        name: 'Áo Hoodie Rêu Đậm Atelier',
-        subtitle: 'Nỉ dày giữ ấm tốt · Học đường · Đường phố',
-        image: './runway/rail/sweatshirt-plus-front.webp',
-        swatchHex: '#1E4339',
-        pinX: 50,
-        pinY: 32,
-      },
-      {
-        id: 'p3-2',
-        slotLabel: '02 · Quần Suông · Kaggle #30604',
-        name: 'Quần Ống Suông Xám Than',
-        subtitle: 'Wide-Leg · Trầm ấm · Tôn phom rộng',
-        image: './fashion-dataset/isolated/pants_charcoal_wide.jpg',
-        visualType: 'wide_pants',
-        swatchHex: '#383C40',
-        pinX: 48,
-        pinY: 64,
-      },
-      {
-        id: 'p3-3',
-        slotLabel: '03 · Giày Da · Kaggle #4183',
-        name: 'Giày Da Nâu Đậm Chống Nước',
-        subtitle: 'Rockport · Êm chân · Chống ẩm tốt',
-        image: './fashion-dataset/shoe_brown_derby.jpg',
-        swatchHex: '#4F372D',
-        pinX: 52,
-        pinY: 94,
-      },
-    ],
-  },
-  {
-    id: 'look-street',
-    indexLabel: '04',
-    title: 'Street Minimal · Cuối tuần',
-    occasionTag: 'Đi chơi · Cà phê',
-    weatherTag: '28°C · Nắng nhẹ',
-    scoreLabel: 'S3 = 0.89',
-    decisionTimeLabel: 'Chốt nhanh trong 10.5 giây · v3.0',
-    versionLabel: 'v3.0 Xu hướng',
-    modelImage: './runway/models/look-4.png',
-    summaryNote:
-      'Tương phản Áo thun đen boxy – Quần xanh navy – Sneaker trắng kinh điển, thoáng mát và gọn gàng cho buổi dạo phố 28°C (Kaggle #38577, #54518).',
-    pieces: [
-      {
-        id: 'p4-1',
-        slotLabel: '01 · Áo Thun · Studio',
-        name: 'Áo Thun Boxy Đen Tuyền',
-        subtitle: 'Heavyweight · Gọn gàng · Thoáng khí',
-        image: './runway/rail/tshirt-front.webp',
-        swatchHex: '#222526',
-        pinX: 50,
-        pinY: 32,
-      },
-      {
-        id: 'p4-2',
-        slotLabel: '02 · Quần Suông · Kaggle #38577',
-        name: 'Quần Xanh Navy Dáng Suông',
-        subtitle: 'Tông xanh dễ phối · Thoải mái vận động',
-        image: './fashion-dataset/isolated/pants_navy_straight.jpg',
-        visualType: 'jeans',
-        swatchHex: '#293142',
-        pinX: 50,
-        pinY: 64,
-      },
-      {
-        id: 'p4-3',
-        slotLabel: '03 · Sneaker · Kaggle #54518',
-        name: 'Giày Sneaker Da Trắng Tối Giản',
-        subtitle: 'F-Sports · Sáng mắt · Hợp đường phố',
-        image: './fashion-dataset/shoe_white_sneaker.jpg',
-        swatchHex: '#F6F5F0',
-        pinX: 50,
-        pinY: 94,
-      },
-    ],
-  },
-  {
-    id: 'look-autumn',
-    indexLabel: '05',
-    title: 'Espresso Smart · Thuyết trình',
-    occasionTag: 'Thuyết trình · Trời mưa',
-    weatherTag: '18°C · Mưa 70%',
-    scoreLabel: 'S2 = 0.90',
-    decisionTimeLabel: 'Chốt nhanh trong 11.8 giây · v2.0',
-    versionLabel: 'v2.0 Ngữ cảnh mưa',
-    modelImage: './runway/models/look-5.png',
-    summaryNote:
-      'Tông trầm sang trọng chống bẩn ngày mưa: sơ mi đỏ mận kẻ mảnh kết hợp quần ống suông xám than và giày Tây Derby da đen bóng (Kaggle #12369, #30604, #59435).',
-    pieces: [
-      {
-        id: 'p5-1',
-        slotLabel: '01 · Sơ Mi · Kaggle #12369',
-        name: 'Áo Sơ Mi Đỏ Mận Kẻ Mảnh',
-        subtitle: 'Reid & Taylor · Tông trầm ấm · Smart Casual',
-        image: './fashion-dataset/isolated/shirt_plum_formal.jpg',
-        swatchHex: '#593848',
-        pinX: 50,
-        pinY: 32,
-      },
-      {
-        id: 'p5-2',
-        slotLabel: '02 · Quần Suông · Kaggle #30604',
-        name: 'Quần Ống Suông Xám Than',
-        subtitle: 'Wide-Leg · Bền màu · Ít bám bẩn ngày mưa',
-        image: './fashion-dataset/isolated/pants_charcoal_wide.jpg',
-        visualType: 'wide_pants',
-        swatchHex: '#383C40',
-        pinX: 50,
-        pinY: 64,
-      },
-      {
-        id: 'p5-3',
-        slotLabel: '03 · Giày Derby · Kaggle #59435',
-        name: 'Giày Tây Derby Da Đen Bóng',
-        subtitle: 'Arrow · Trang trọng · Dễ vệ sinh',
-        image: './fashion-dataset/shoe_black_loafer.jpg',
-        swatchHex: '#221E1D',
-        pinX: 52,
-        pinY: 94,
-      },
-    ],
-  },
-  {
-    id: 'look-formal',
-    indexLabel: '06',
-    title: 'Clean Campus · Giảng đường',
-    occasionTag: 'Đi học · Se lạnh',
-    weatherTag: '17°C · Se lạnh',
-    scoreLabel: 'S3 = 0.93',
-    decisionTimeLabel: 'Chốt nhanh trong 8.9 giây · v3.0',
-    versionLabel: 'v3.0 Tối ưu thói quen',
-    modelImage: './runway/models/look-6.png',
-    summaryNote:
-      'Sweatshirt be kem sáng cổ tròn phối quần xanh navy dáng suông và sneaker trắng phối xám đen cho ngày se lạnh trên giảng đường (Kaggle #38577, #54518).',
-    pieces: [
-      {
-        id: 'p6-1',
-        slotLabel: '01 · Sweatshirt · Studio',
-        name: 'Áo Sweatshirt Be Kem Cổ Tròn',
-        subtitle: 'Nỉ sáng màu · Giữ ấm tốt · Thanh lịch',
-        image: './runway/rail/sweatshirt-front.webp',
-        swatchHex: '#D6C8B4',
-        pinX: 50,
-        pinY: 32,
-      },
-      {
-        id: 'p6-2',
-        slotLabel: '02 · Quần Navy · Kaggle #38577',
-        name: 'Quần Xanh Navy Dáng Suông',
-        subtitle: 'Thoải mái · Dễ vận động cả ngày',
-        image: './fashion-dataset/isolated/pants_navy_straight.jpg',
-        visualType: 'jeans',
-        swatchHex: '#293142',
-        pinX: 50,
-        pinY: 64,
-      },
-      {
-        id: 'p6-3',
-        slotLabel: '03 · Sneaker · Kaggle #54518',
-        name: 'Giày Sneaker Da Trắng Tối Giản',
-        subtitle: 'F-Sports · Đế đen sạch sẽ · Nhẹ chân',
-        image: './fashion-dataset/shoe_white_sneaker.jpg',
-        swatchHex: '#F6F5F0',
-        pinX: 52,
-        pinY: 94,
-      },
-    ],
-  },
 ];
 
 export function styleLabel(name: string) {
@@ -433,15 +155,8 @@ function hashString(s: string): number {
   return Math.abs(h);
 }
 
-// Convert dynamically scored Top-3 Studio Outfits into Live Runway Looks!
-// Always assigns a DISTINCT best-matched runway model to each look (never 3 identical clones!).
-export function outfitsToRunwayLooks(
-  outfits: Outfit[],
-  occasion: 'study' | 'presentation' | 'leisure',
-  tempC: number | null,
-  blindMode: boolean,
-  versionLabel: string
-): RunwayLook[] {
+// Choose a distinct model for each suggestion before building the view.
+function rankModels(outfits: Outfit[]) {
   const usedModels = new Set<string>();
 
   return outfits.map((outfit, idx) => {
@@ -481,23 +196,37 @@ export function outfitsToRunwayLooks(
 
     usedModels.add(bestModel);
 
+    return bestModel;
+  });
+}
+
+export function outfitsToRunwayLooks(
+  outfits: Outfit[],
+  occasion: 'study' | 'presentation' | 'leisure' | 'any',
+  tempC: number | null,
+  blindMode: boolean,
+  versionLabel: string
+): RunwayLook[] {
+  const models = rankModels(outfits);
+  return outfits.map((outfit, idx) => {
+    const { top, bottom } = outfit.items;
     const pct = Math.max(0, Math.min(100, Math.round(outfit.score * 100)));
 
     return {
       id: outfit.outfit_id,
       indexLabel: `0${idx + 1}`,
       title: `${styleLabel(top.style_name)} × ${styleLabel(bottom.style_name)}`,
-      occasionTag: OCCASION_LABEL[occasion],
-      weatherTag: `${tempC ?? 24}°C`,
+      occasionTag: occasion === 'any' ? '' : OCCASION_LABEL[occasion],
+      weatherTag: tempC === null ? '' : `${tempC}°C`,
       scoreLabel: blindMode ? `${pct}% phù hợp` : `Điểm ${outfit.score.toFixed(2)}`,
       decisionTimeLabel: `Tổ hợp xếp hạng #${idx + 1} trong tủ đồ hiện tại`,
       versionLabel,
-      modelImage: bestModel,
+      modelImage: models[idx],
       summaryNote: outfit.reasons.join(' · '),
       pieces: [
         {
           id: outfit.items.top.item_id,
-          slotLabel: `01 · Áo${outfit.items.top.dataset_id ? ` · #${outfit.items.top.dataset_id}` : ''}`,
+          slotLabel: '01 · Áo',
           name: outfit.items.top.name,
           subtitle: `${styleLabel(outfit.items.top.style_name)} · ${WARMTH_LABEL[outfit.items.top.warmth]}`,
           image: outfit.items.top.image_url,
@@ -508,7 +237,7 @@ export function outfitsToRunwayLooks(
         },
         {
           id: outfit.items.bottom.item_id,
-          slotLabel: `02 · Quần${outfit.items.bottom.dataset_id ? ` · #${outfit.items.bottom.dataset_id}` : ''}`,
+          slotLabel: '02 · Quần',
           name: outfit.items.bottom.name,
           subtitle: `${styleLabel(outfit.items.bottom.style_name)} · ${WARMTH_LABEL[outfit.items.bottom.warmth]}`,
           image: outfit.items.bottom.image_url,
@@ -519,7 +248,7 @@ export function outfitsToRunwayLooks(
         },
         {
           id: outfit.items.footwear.item_id,
-          slotLabel: `03 · Giày${outfit.items.footwear.dataset_id ? ` · #${outfit.items.footwear.dataset_id}` : ''}`,
+          slotLabel: '03 · Giày',
           name: outfit.items.footwear.name,
           subtitle: `${styleLabel(outfit.items.footwear.style_name)}`,
           image: outfit.items.footwear.image_url,
@@ -533,7 +262,32 @@ export function outfitsToRunwayLooks(
   });
 }
 
-// 7 Real High-Res Studio Cutout Shoes for the 3D Orbit Wheel
+// The home and welcome stages show photographed outfits. Use one record
+// for all three pins, full-length product thumbnails and detail dialogs.
+function photographedRunway(images: string[], tempC: number | null): RunwayLook[] {
+  return images.flatMap((modelImage, index) => {
+    const look = photographedLooks.find(candidate => candidate.image === modelImage);
+    if (!look) return [];
+    const detail = (piece: typeof look.pieces[number], i: number): RunwayPiece => ({
+      id: piece.id, name: piece.name, subtitle: piece.description,
+      slotLabel: '0' + (i + 1) + ' · ' + slotNames[piece.slot],
+      image: piecePhoto(look.id, piece.slot), visualType: piece.visual, swatchHex: piece.swatch,
+      pinX: piece.pin[0], pinY: piece.pin[1],
+    });
+    return [{
+      id: look.id, indexLabel: String(index + 1).padStart(2, '0'), title: look.title, modelImage: look.image,
+      occasionTag: look.title, weatherTag: tempC === null ? '' : `${tempC}°C`, scoreLabel: '', versionLabel: '', summaryNote: '',
+      pieces: [detail(look.pieces[0], 0), detail(look.pieces[1], 1), detail(look.pieces[2], 2)],
+    } satisfies RunwayLook];
+  });
+}
+
+export const LANDING_RUNWAY_LOOKS = photographedRunway(RUNWAY_MODEL_IMAGES, null);
+
+export function homeRunwayLooks(outfits: Outfit[], tempC: number | null): RunwayLook[] {
+  return photographedRunway(rankModels(outfits), tempC);
+}
+
 export const ORBIT_SHOES: OrbitShoeItem[] = [
   {
     id: 'orb_01',

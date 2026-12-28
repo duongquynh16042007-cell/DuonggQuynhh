@@ -1,3 +1,4 @@
+import { advance, useStageVisible } from './stageMotion';
 import type { GarmentVisualType } from '../types/smartOutfit';
 import { ProductImage } from './ProductImage';
 import React, { useEffect, useRef, useState } from 'react';
@@ -34,64 +35,74 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
   const rackRef = useRef<HTMLDivElement | null>(null);
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const dragRef = useRef<{ down: boolean; startX: number; scrollLeft: number; moved: boolean }>({
-    down: false,
-    startX: 0,
-    scrollLeft: 0,
-    moved: false,
-  });
+  const visible = useStageVisible(rackRef, items.length);
+  const dragRef = useRef<{ id: number; startX: number; scrollLeft: number; moved: boolean } | null>(null);
+  const ignoreClick = useRef(false);
   const [dragging, setDragging] = useState(false);
-
-  // Subtle ambient breeze + pendulum swing physics (inspired by runway-main Hand Rail Pro!)
+  const itemKey = items.map(i => i.id).join('|');
+  const impulse = useRef((_: number) => {});
   useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0;
-    const phases = items.map((_, i) => i * 1.15);
-
-    const loop = (t: number) => {
-      const sec = t / 1000;
-      itemRefs.current.forEach((el, idx) => {
-        if (!el) return;
-        const isLive = liveIdx === idx;
-        const breeze = isLive ? 0 : Math.sin(sec * 1.45 + phases[idx]) * 1.35;
-        el.style.setProperty('--sw', `${breeze.toFixed(2)}deg`);
+    const rack = rackRef.current;
+    const nodes = itemRefs.current;
+    if (!rack || !visible || reducedMotion) return;
+    const springs = nodes.map(() => ({ position: 0, velocity: 0 }));
+    let last = 0, raf = 0, previous = rack.scrollLeft;
+    const tick = (now: number) => {
+      const dt = last ? (now - last) / 1000 : 1 / 60;
+      last = now;
+      let moving = false;
+      nodes.forEach((node, i) => {
+        if (!node || !springs[i]) return;
+        const state = springs[i] = advance(springs[i].position, springs[i].velocity, 0, dt, 77, 8.6);
+        node.style.setProperty('--sw', state.position.toFixed(2) + 'deg');
+        if (state.position || state.velocity) moving = true;
       });
-      raf = requestAnimationFrame(loop);
+      raf = moving ? requestAnimationFrame(tick) : 0;
     };
-
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
-  }, [items, liveIdx]);
+    impulse.current = (amount: number) => {
+      springs.forEach((state, i) => {
+        state.velocity = Math.max(-46, Math.min(46, state.velocity + amount * (1 - i % 4 * .09)));
+      });
+      if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
+    };
+    const onScroll = () => {
+      const delta = rack.scrollLeft - previous;
+      previous = rack.scrollLeft;
+      impulse.current(-delta * .75);
+    };
+    rack.addEventListener('scroll', onScroll, { passive: true });
+    impulse.current(9);
+    return () => {
+      rack.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+      impulse.current = () => {};
+      nodes.forEach(node => node?.style.removeProperty('--sw'));
+    };
+  }, [itemKey, visible, reducedMotion]);
 
   const activeItem = items[liveIdx ?? selectedIdx] || items[0];
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    const rack = rackRef.current;
-    if (!rack) return;
-    dragRef.current = {
-      down: true,
-      startX: e.pageX,
-      scrollLeft: rack.scrollLeft,
-      moved: false,
-    };
+  const beginDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    ignoreClick.current = false;
+    if (e.pointerType === 'touch' || !e.isPrimary || e.button !== 0) return;
+    dragRef.current = { id: e.pointerId, startX: e.clientX, scrollLeft: e.currentTarget.scrollLeft, moved: false };
   };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    const rack = rackRef.current;
-    if (!rack || !dragRef.current.down) return;
-    const dx = e.pageX - dragRef.current.startX;
-    if (Math.abs(dx) > 6) {
-      dragRef.current.moved = true;
+  const drag = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = dragRef.current;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.startX;
+    if (!start.moved && Math.abs(dx) > 6) {
+      start.moved = true;
+      ignoreClick.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
       setDragging(true);
     }
-    if (dragRef.current.moved) {
-      rack.scrollLeft = dragRef.current.scrollLeft - dx;
-    }
+    if (start.moved) e.currentTarget.scrollLeft = start.scrollLeft - dx;
   };
-
-  const handleMouseUp = () => {
-    dragRef.current.down = false;
-    setTimeout(() => setDragging(false), 40);
+  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragRef.current?.id !== e.pointerId) return;
+    dragRef.current = null;
+    setDragging(false);
   };
 
   return (
@@ -101,15 +112,9 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
         <div>
           <div className="inline-flex items-center gap-2 font-mono-num text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7a5b68]">
             <span>SÀO TREO TỦ ĐỒ 3D</span>
-            <span className="h-3 w-px bg-[#e7b8ca]" />
-            <span className="text-[#c94f80] md:hidden">CHẠM MÓC ĐỂ XOAY</span>
-            <span className="hidden md:inline text-[#c94f80]">DI CHUỘT ĐỂ XOAY MÓC TREO</span>
           </div>
           <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-[#2e1a22] tracking-tight">
-            Tủ đồ treo tương tác{' '}
-            <span className="font-editorial italic font-semibold text-[#c94f80]">
-              như chạm ngoài đời thực.
-            </span>
+            Tủ đồ treo tương tác
           </h2>
         </div>
         <div className="text-xs text-[#7a5b68]">
@@ -117,7 +122,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
             Chạm móc để xoay mặt trước · Vuốt ngang để lướt sào đồ
           </span>
           <span className="hidden md:inline">
-            Rê chuột qua từng móc để xoay mặt trước 90° · Kéo ngang để lướt sào đồ
+            Kéo ngang để xem thêm
           </span>
         </div>
       </div>
@@ -139,11 +144,13 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
         {/* Horizontal Interactive Rack (no z-index stacking trap so mix-blend-multiply works cleanly on white-bg JPGs!) */}
         <div
           ref={rackRef}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-          className={`relative flex items-start justify-start lg:justify-center gap-2 sm:gap-3 overflow-x-auto px-6 sm:px-8 pt-[6px] pb-4 select-none ${
+          onPointerDown={beginDrag}
+          onPointerMove={drag}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
+          onLostPointerCapture={finishDrag}
+          onPointerLeave={e => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) finishDrag(e); }}
+          className={`relative flex items-start justify-start lg:justify-center-safe gap-2 sm:gap-3 overflow-x-auto px-6 sm:px-8 pt-[6px] pb-4 select-none ${
             dragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
           style={{ scrollbarWidth: 'none' }}
@@ -161,13 +168,14 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                 ref={(el) => {
                   itemRefs.current[idx] = el;
                 }}
-                onMouseEnter={() => {
-                  if (!dragging) {
+                onPointerEnter={e => {
+                  if (!dragging && e.pointerType === 'mouse') {
+                    impulse.current(idx >= selectedIdx ? 12 : -12);
                     setLiveIdx(idx);
                     setSelectedIdx(idx);
                   }
                 }}
-                onMouseLeave={() => setLiveIdx(null)}
+                onPointerLeave={e => { if (!dragging && e.pointerType === 'mouse') setLiveIdx(null); }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -177,7 +185,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                   }
                 }}
                 onClick={() => {
-                  if (dragRef.current.moved) return;
+                  if (ignoreClick.current) return;
                   setSelectedIdx(idx);
                   setLiveIdx((cur) => (cur === idx ? null : idx));
                   onSelectGarment?.(item);
@@ -189,15 +197,15 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                   marginRight: isOpen ? '14px' : '0px',
                   zIndex: isOpen ? 30 : 10,
                   transform: 'rotate(var(--sw, 0deg))',
-                  transition:
-                    'width 540ms cubic-bezier(.25,.46,.45,.94), margin 540ms cubic-bezier(.25,.46,.45,.94)',
+                  transition: reducedMotion ? 'none' :
+                    'width 420ms cubic-bezier(.22,1,.36,1), margin 420ms cubic-bezier(.22,1,.36,1)',
                 }}
               >
                 {/* Use the same full garment on the hanger and in its detail preview. */}
                 <motion.div
                   initial={false}
-                  animate={{ rotateY: isOpen && !reducedMotion ? [0, -90, 0] : 0 }}
-                  transition={{ duration: 0.5, ease: 'easeOut' }}
+                  animate={{ rotateY: isOpen && !reducedMotion ? [0, -14, 0] : 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.42, ease: 'easeOut' }}
                   className={`relative w-full h-[270px] sm:h-[315px] origin-top ${
                     !item.available ? 'brightness-95 saturate-50 grayscale-[55%]' : ''
                   }`}
@@ -235,7 +243,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
                     visualType={item.visualType}
                     alt={item.name}
                     draggable={false}
-                    className="absolute inset-0 h-full w-full object-contain object-top mix-blend-multiply pt-[58px] px-1.5 pb-4 transition-transform duration-500 ease-out pointer-events-none"
+                    className="absolute inset-0 h-full w-full object-contain object-top mix-blend-multiply pt-[58px] px-1.5 pb-4 motion-safe:transition-transform motion-safe:duration-500 ease-out pointer-events-none"
                     style={{
                       transform: isOpen ? 'scale(1.03)' : 'scale(0.95)',
                     }}
@@ -243,7 +251,7 @@ export const WardrobeRailStage: React.FC<WardrobeRailStageProps> = ({
 
                   {/* Dangling 3D Atelier Swing Hangtag (from runway-main .sr-tag!) */}
                   <div
-                    className="pointer-events-none absolute left-1/2 top-[22px] z-30 origin-top transition-transform duration-500"
+                    className="pointer-events-none absolute left-1/2 top-[22px] z-30 origin-top motion-safe:transition-transform motion-safe:duration-500"
                     style={{
                       transform: isOpen
                         ? 'translateX(28px) rotate(-8deg)'

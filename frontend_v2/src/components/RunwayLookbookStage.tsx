@@ -1,8 +1,9 @@
+import { advance, useStageVisible } from './stageMotion';
 import { ProductImage } from './ProductImage';
 import { dialogFocus } from './dialogFocus';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -84,7 +85,8 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
   const n = looks.length;
   const [activeIndex, setActiveIndex] = useState(0);
   const [viewMode, setViewMode] = useState<'classic' | 'ring'>('classic');
-  const [playing, setPlaying] = useState(() => autoplayDefault && n > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reduced = useReducedMotion();
+  const [playing, setPlaying] = useState(() => autoplayDefault && n > 1 && !reduced);
   const [hovering, setHovering] = useState(false);
   const [detail, setDetail] = useState<RunwayPiece | null>(null);
   const inspect = (look: RunwayLook, piece: RunwayPiece) => {
@@ -98,14 +100,10 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
   const [hotPin, setHotPin] = useState<number | null>(null);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [stageCursor, setStageCursor] = useState<{
-    visible: boolean;
-    x: number;
-    y: number;
-    label: string;
-  }>({ visible: false, x: 0, y: 0, label: 'Kéo' });
+  const cursor = useRef<HTMLDivElement>(null);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const visible = useStageVisible(stageRef, n);
   const actorElsRef = useRef<Array<HTMLDivElement | null>>([]);
   const simRef = useRef<SimActor[]>([]);
   const targetRef = useRef(0);
@@ -114,6 +112,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
   const viewModeRef = useRef(viewMode);
   const draggingRef = useRef(false);
   const dragMetaRef = useRef<{
+    id: number;
     x: number;
     t: number;
     moved: boolean;
@@ -228,8 +227,9 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
   }, [n]);
 
   const kick = useCallback(() => {
-    if (rafRef.current !== null) return;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!n || !visible || rafRef.current !== null) return;
+    if (reduced) {
+      velRingRef.current = 0;
       curRingRef.current = targetRef.current;
       simRef.current.forEach(s => {
         s.x = s.g = s.prev = ((s.idx - targetRef.current) % n + n) % n;
@@ -244,18 +244,13 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
     const tick = (t: number) => {
       const dt = lastTsRef.current ? Math.min(0.034, (t - lastTsRef.current) / 1000) : 1 / 60;
       lastTsRef.current = t;
-      const K = 95;
-      const C = 2 * Math.sqrt(K); // critically damped: smooth, zero overshoot
-      const sub = 3;
-      const h = dt / sub;
+      const K = draggingRef.current ? 760 : 205;
       let busy = false;
 
       if (viewModeRef.current === 'ring') {
-        for (let j = 0; j < sub; j++) {
-          const acc = -K * 1.2 * (curRingRef.current - targetRef.current) - 2 * Math.sqrt(K * 1.2) * velRingRef.current;
-          velRingRef.current += acc * h;
-          curRingRef.current += velRingRef.current * h;
-        }
+        const ring = advance(curRingRef.current, velRingRef.current, targetRef.current, dt, K);
+        curRingRef.current = ring.position;
+        velRingRef.current = ring.velocity;
         if (Math.abs(curRingRef.current - targetRef.current) > 0.0005 || Math.abs(velRingRef.current) > 0.0005) {
           busy = true;
         } else {
@@ -270,13 +265,11 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
             s.from = s.x;
           }
           s.prev = goal;
-          const tau = draggingRef.current ? 0.016 : s.trip ? 0.1 : 0.03 + 0.042 * Math.min(goal, 4);
+          const tau = draggingRef.current ? 0.012 : s.trip ? 0.056 : 0.025 + 0.022 * Math.min(goal, 4);
           s.g += (goal - s.g) * (1 - Math.exp(-dt / tau));
-          for (let j = 0; j < sub; j++) {
-            const acc = -K * (s.x - s.g) - C * s.v;
-            s.v += acc * h;
-            s.x += s.v * h;
-          }
+          const result = advance(s.x, s.v, s.g, dt, K);
+          s.x = result.position;
+          s.v = result.velocity;
           if (s.trip && Math.abs(s.x - goal) < 0.025) s.trip = false;
           if (Math.abs(s.x - goal) > 0.0008 || Math.abs(s.v) > 0.0008 || Math.abs(s.g - goal) > 0.0008) {
             busy = true;
@@ -290,7 +283,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
 
       renderFrame();
 
-      if (busy || draggingRef.current) {
+      if (busy) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         rafRef.current = null;
@@ -298,11 +291,11 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
     };
 
     rafRef.current = requestAnimationFrame(tick);
-  }, [n, renderFrame]);
+  }, [n, renderFrame, reduced, visible]);
 
   // Initialize spring queue actors ONLY when look IDs actually change (immune to parent timer re-renders!)
-  useEffect(() => {
-    const startOffset = 0.85; // graceful walk-in entrance
+  useLayoutEffect(() => {
+    const startOffset = reduced ? 0 : 0.42;
     simRef.current = Array.from({ length: n }, (_, idx) => ({
       idx,
       x: idx + startOffset,
@@ -317,8 +310,13 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
     velRingRef.current = 0;
     setActiveIndex(0);
     setHotPin(null);
-    kick();
-  }, [looksSignature, n, kick]);
+    dragMetaRef.current = null;
+    draggingRef.current = false;
+    setIsDragging(false);
+    setDetail(null);
+    setZoomOpen(false);
+    renderFrame();
+  }, [looksSignature, n, renderFrame, reduced]);
 
   // Keep classic & ring physics cleanly synced when toggling between the two modes
   const switchViewMode = useCallback(
@@ -345,6 +343,8 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
   );
 
   useEffect(() => {
+    if (!visible) return;
+    if (reduced) setPlaying(false);
     kick();
     const onResize = () => {
       renderFrame();
@@ -363,7 +363,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
         rafRef.current = null;
       }
     };
-  }, [kick, renderFrame, viewMode]);
+  }, [kick, renderFrame, viewMode, looksSignature, visible, reduced]);
 
   const moveTo = useCallback(
     (nextTarget: number) => {
@@ -397,18 +397,19 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
 
   // Autoplay loop
   useEffect(() => {
-    if (!playing || hovering || n <= 1 || zoomOpen) return;
+    if (!visible || !playing || hovering || n <= 1 || zoomOpen) return;
     const id = setTimeout(() => {
       if (!draggingRef.current) nextLook();
     }, 5200);
     return () => clearTimeout(id);
-  }, [playing, hovering, activeIndex, n, zoomOpen, nextLook]);
+  }, [playing, hovering, activeIndex, n, zoomOpen, nextLook, visible]);
 
   // Pointer drag / swipe with momentum
   const handlePointerDown = (e: React.PointerEvent) => {
-    if (e.button !== 0 || n <= 1) return;
+    if (!e.isPrimary || e.button !== 0 || n <= 1) return;
     if ((e.target as HTMLElement).closest('button')) return;
     dragMetaRef.current = {
+      id: e.pointerId,
       x: e.clientX,
       t: targetRef.current,
       moved: false,
@@ -418,21 +419,19 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
 
   const handlePointerMove = (e: React.PointerEvent) => {
     const rect = stageRef.current?.getBoundingClientRect();
-    if (rect && e.pointerType === 'mouse') {
-      const targetEl = e.target as HTMLElement;
-      const isPin = !!targetEl.closest('[data-pin-btn]');
-      setStageCursor({
-        visible: true,
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        label: draggingRef.current ? '↔' : isPin ? 'Xem' : 'Kéo',
-      });
-    }
-
     const d = dragMetaRef.current;
+    if (d && d.id !== e.pointerId) return;
+    if (rect && e.pointerType === 'mouse' && cursor.current) {
+      const label = draggingRef.current ? '↔' : (e.target as Element).closest('[data-pin-btn]') ? 'Xem' : 'Kéo';
+      const node = cursor.current;
+      node.style.visibility = 'visible';
+      node.style.transform = 'translate3d(' + (e.clientX - rect.left) + 'px,' + (e.clientY - rect.top) + 'px,0)';
+      if (node.textContent !== label) node.textContent = label;
+    }
     if (!d) return;
     const dx = e.clientX - d.x;
     if (!d.moved && Math.abs(dx) > 7) {
+      e.currentTarget.setPointerCapture(e.pointerId);
       d.moved = true;
       draggingRef.current = true;
       setIsDragging(true);
@@ -445,11 +444,14 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
 
     const unit = Math.max(140, (rect?.width || 650) * 0.28);
     targetRef.current = d.t - dx / unit;
+    const nearest = mod(Math.round(targetRef.current));
+    if (nearest !== activeIndex) { setActiveIndex(nearest); setHotPin(null); }
     kick();
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e: React.PointerEvent) => {
     const d = dragMetaRef.current;
+    if (!d || d.id !== e.pointerId) return;
     dragMetaRef.current = null;
     if (!d || !d.moved) return;
 
@@ -458,7 +460,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
 
     const a = d.samples[0];
     const z = d.samples[d.samples.length - 1];
-    const vx = z.time > a.time ? (z.x - a.x) / (z.time - a.time) : 0;
+    const vx = e.type === 'pointerup' && e.timeStamp - z.time < 85 && z.time > a.time ? (z.x - a.x) / (z.time - a.time) : 0;
     const momentumSteps = clamp(-vx * 0.45, -1.2, 1.2);
     moveTo(Math.round(targetRef.current + momentumSteps));
   };
@@ -493,7 +495,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                 {heading}
               </h2>
               <p className="mt-1.5 text-xs sm:text-sm text-[#7a5b68] max-w-md">{subheading}</p>
-              <p className="mt-2 text-xs text-muted">Ảnh người mẫu chỉ minh họa phom dáng.</p>
+              {onInspectPiece && <p className="mt-2 text-xs text-muted">Ảnh người mẫu chỉ minh họa phom dáng.</p>}
             </div>
 
             <div className="flex items-center gap-2">
@@ -544,9 +546,10 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
             onPointerCancel={handlePointerUp}
-            onPointerLeave={() => {
-              setStageCursor((c) => ({ ...c, visible: false }));
-              handlePointerUp();
+            onLostPointerCapture={handlePointerUp}
+            onPointerLeave={e => {
+              if (cursor.current) cursor.current.style.visibility = 'hidden';
+              if (!e.currentTarget.hasPointerCapture(e.pointerId)) handlePointerUp(e);
             }}
             className={`relative isolate z-0 w-full select-none touch-pan-y overflow-hidden ${
               compact ? 'h-[410px] sm:h-[450px]' : 'h-[440px] sm:h-[510px]'
@@ -562,14 +565,10 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
             />
 
             {/* Floating custom cursor pill on desktop hover */}
-            {stageCursor.visible && n > 1 && (
-              <div
-                className="pointer-events-none hidden lg:flex fixed-cursor absolute z-40 h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#d45d8a]/35 bg-white/90 backdrop-blur-xs text-[10px] font-bold uppercase tracking-wider text-[#c94f80] shadow-md transition-transform duration-75"
-                style={{ left: stageCursor.x, top: stageCursor.y }}
-              >
-                {stageCursor.label}
-              </div>
-            )}
+            {n > 1 && <div ref={cursor} aria-hidden="true"
+              className="pointer-events-none hidden lg:flex absolute left-0 top-0 z-40 h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#d45d8a]/35 bg-white/90 text-[10px] font-bold text-[#c94f80] shadow-md"
+              style={{ visibility: 'hidden' }}
+            />}
 
             {/* Runway Actors (All Models Positioned in 3D Depth Queue) */}
             {looks.map((look, idx) => {
@@ -619,10 +618,10 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                             key={piece.id}
                             data-pin-btn="true"
                             type="button"
-                            initial={{ scale: 0, opacity: 0 }}
+                          initial={reduced ? false : { scale: 0, opacity: 0 }}
                             animate={{ scale: isHot ? 1.22 : 1, opacity: 1 }}
                             transition={{
-                              delay: 0.14 + pIdx * 0.08,
+                            delay: reduced || isDragging ? 0 : 0.075 + pIdx * 0.04,
                               type: 'spring',
                               stiffness: 420,
                               damping: 22,
@@ -757,7 +756,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
               <div>
                 <div className="text-base font-bold text-[#2e1a22]">Trong bộ này</div>
                 <div className="text-[11px] text-[#7a5b68] mt-0.5">
-                  {currentLook.occasionTag} · {currentLook.weatherTag}
+                  {[currentLook.occasionTag, currentLook.weatherTag].filter(Boolean).join(' · ')}
                 </div>
               </div>
               <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[#c94f80]">
@@ -765,13 +764,11 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
               </span>
             </div>
 
-            <AnimatePresence mode="wait">
               <motion.div
                 key={currentLook.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.25 }}
+                  initial={reduced || isDragging ? false : { opacity: 0.65, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.18 }}
                 className="mt-4 flex-1 flex flex-col"
               >
                 {/* 3 Piece Rows (hover syncs with pins on model!) */}
@@ -851,11 +848,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                   })}
                 </div>
 
-                <p className="mt-3 text-xs text-[#7a5b68] leading-relaxed">
-                  {currentLook.summaryNote.replace(' quy tắc S1', '').replace(/ \(giảm nhẹ ưu tiên[^)]*\)/g, '').replace(/ *\(Kaggle [^)]*\)/gi, '')}
-                </p>
               </motion.div>
-            </AnimatePresence>
           </div>
 
           {/* Pinned High-Contrast Footer CTA (mirrors runway-main bottom bar) */}

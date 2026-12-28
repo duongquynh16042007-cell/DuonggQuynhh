@@ -62,7 +62,7 @@ function rainValue(suitability: RainSuitability): number {
   return 0.5;
 }
 
-const OCCASION_FORMALITY_TABLE: Record<Occasion, Record<Formality, number>> = {
+const OCCASION_FORMALITY_TABLE: Record<Exclude<Occasion, 'any'>, Record<Formality, number>> = {
   study: { casual: 0.8, smart_casual: 1.0, formal: 0.7, unknown: 0.5 },
   presentation: { casual: 0.3, smart_casual: 0.8, formal: 1.0, unknown: 0.5 },
   leisure: { casual: 1.0, smart_casual: 0.8, formal: 0.4, unknown: 0.5 },
@@ -368,7 +368,7 @@ export function scoreSingleOutfit(
 
   const weatherFit = 0.7 * temperatureFit + 0.3 * rainFit;
 
-  const occasionFit =
+  const occasionFit = context.occasion === 'any' ? .5 :
     (OCCASION_FORMALITY_TABLE[context.occasion][top.formality] +
       OCCASION_FORMALITY_TABLE[context.occasion][bottom.formality] +
       OCCASION_FORMALITY_TABLE[context.occasion][footwear.formality]) /
@@ -380,7 +380,10 @@ export function scoreSingleOutfit(
   ).length;
   const styleTagNudge = version === 'v1.0' ? 0 : (styleTagMatches / 3) * 0.04;
 
-  const s2 = 0.3 * weatherFit + 0.3 * occasionFit + 0.4 * s1 + styleTagNudge;
+  // Only rank by context signals that are actually available.
+  const wWeather = context.temperature_c === null && context.rain_probability === null ? 0 : .3;
+  const wOccasion = context.occasion === 'any' ? 0 : .3;
+  const s2 = (wWeather * weatherFit + wOccasion * occasionFit + .4 * s1) / (.4 + wWeather + wOccasion) + styleTagNudge;
 
   // v3.0: PreferenceScore & RotationPenalty
   const preferenceScore = hasHistory ? computePreferenceScore(tuple, prefCounts) : 0;
@@ -415,9 +418,9 @@ export function scoreSingleOutfit(
   // Transparent explanations directly computed from score_parts (Section 5.5)
   const reasons: string[] = [];
   if (colorScore >= 0.88) {
-    reasons.push(`Phối màu hài hòa giữa áo, quần & giày (${Math.round(colorScore * 100)}%)`);
+    reasons.push('Màu áo, quần và giày hài hòa');
   } else {
-    reasons.push(`Tương thích màu sắc cơ bản (${Math.round(colorScore * 100)}%)`);
+    reasons.push('Các màu dễ phối cùng nhau');
   }
 
   if (version !== 'v1.0') {
@@ -426,22 +429,22 @@ export function scoreSingleOutfit(
     } else if (occasionFit >= 0.65) {
       reasons.push(`Đáp ứng tốt mức độ lịch sự cho ${OCCASION_LABEL[context.occasion]}`);
     }
-    if (weatherFit >= 0.75) {
+    if (context.temperature_c !== null && weatherFit >= 0.75) {
       reasons.push(
-        `Hợp thời tiết ${context.temperature_c ?? 25}°C` +
+        `Hợp thời tiết ${context.temperature_c}°C` +
           ((context.rain_probability ?? 0) >= 0.5 ? ' & khả năng có mưa' : '')
       );
     }
   } else {
-    reasons.push(`Độ đồng bộ phong cách quy tắc S1: ${Math.round(styleScore * 100)}%`);
+    if (styleScore > .75) reasons.push('Các món có cùng phong cách');
   }
 
   if (version === 'v3.0') {
     if (hasHistory && preferenceScore >= 0.28) {
-      reasons.push(`Khớp gu chọn đồ gần đây của bạn (+${Math.round(preferenceScore * 100)}% thói quen)`);
+      reasons.push('Gần với phong cách bạn thường chọn');
     }
     if (rotationPenalty > 0.01) {
-      reasons.push(`Có món vừa mặc gần đây (giảm nhẹ ưu tiên −${round4(rotationPenalty * 0.2)})`);
+      reasons.push('Có món bạn vừa mặc gần đây');
     } else {
       reasons.push('Các món đều mới luân phiên, không bị trùng lặp gần đây');
     }
@@ -571,6 +574,7 @@ function round4(n: number): number {
 }
 
 export const OCCASION_LABEL: Record<Occasion, string> = {
+  any: 'Hằng ngày',
   study: 'Đi học',
   presentation: 'Thuyết trình / Họp',
   leisure: 'Đi chơi',

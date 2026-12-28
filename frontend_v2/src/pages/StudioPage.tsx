@@ -1,3 +1,4 @@
+import { ForecastStatus } from '../components/ForecastStatus';
 import { ProductImage } from '../components/ProductImage';
 import { dialogFocus } from '../components/dialogFocus';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -33,7 +34,6 @@ import {
 import {
   filterItems,
   getWeatherAdvisory,
-  OCCASION_LABEL,
   recommendOutfits,
   scoreSingleOutfit,
   STYLE_LABEL,
@@ -72,7 +72,7 @@ export const StudioPage: React.FC = () => {
     wardrobe,
     records,
     weather,
-    setWeather,
+    requestWeather,
     algoVersion,
     storageError,
     blindMode,
@@ -86,7 +86,7 @@ export const StudioPage: React.FC = () => {
 
   const userId = user?.participant_id || 'P01';
 
-  const [occasion, setOccasion] = useState<Occasion>('presentation');
+  const occasion: Occasion = 'any';
   const [stylePref, setStylePref] = useState<StyleTag>(
     user?.favorite_styles?.[0] || 'toi_gian'
   );
@@ -106,7 +106,6 @@ export const StudioPage: React.FC = () => {
   const [remainingCount, setRemainingCount] = useState(0);
   const [totalValid, setTotalValid] = useState(0);
   const [emptyReason, setEmptyReason] = useState<string | null>(null);
-  const [lowOccasionWarn, setLowOccasionWarn] = useState(false);
   const [resultView, setResultView] = useState<'runway' | 'cards'>('runway');
 
   const [chatOpen, setChatOpen] = useState(false);
@@ -132,8 +131,8 @@ export const StudioPage: React.FC = () => {
 
   const filteredWardrobe = useMemo(() => filterItems(wardrobe, userId), [wardrobe, userId]);
   const advisory = getWeatherAdvisory(weather.temperature_c, weather.rain_probability);
-  const tempPct = ((weather.temperature_c - 10) / (38 - 10)) * 100;
-  const rainPct = Math.round(weather.rain_probability * 100);
+  const tempPct = Math.max(0, Math.min(100, ((weather.temperature_c ?? 10) - 10) / 28 * 100));
+  const rainPct = weather.rain_probability === null ? null : Math.round(weather.rain_probability * 100);
 
   const { prefCounts, hasHistory } = useMemo(() => {
     const itemsById = new Map<string, WardrobeItem>();
@@ -219,7 +218,7 @@ export const StudioPage: React.FC = () => {
     setChatMessages([
       {
         role: 'ai',
-        text: `Đã phân tích ngữ cảnh ${OCCASION_LABEL[occasion]} (${weather.temperature_c}°C). Nếu chưa ưng hoàn toàn, hãy nhập yêu cầu để mình phối lượt mới nhé!`,
+        text: 'Bạn muốn đổi màu, kiểu dáng hoặc giữ lại món nào?',
       },
     ]);
     setChatOpen(false);
@@ -248,7 +247,6 @@ export const StudioPage: React.FC = () => {
       setRemainingCount(res.remainingCount);
       setTotalValid(res.totalValidOutfits);
       setEmptyReason(res.emptyReason);
-      setLowOccasionWarn(res.lowOccasionWarning);
 
       const newExcl = new Set(res.outfits.map((o) => o.outfit_id));
       setExcludedIds(newExcl);
@@ -446,7 +444,7 @@ export const StudioPage: React.FC = () => {
       outfitsToRunwayLooks(
         outfits,
         frozenContext?.occasion || occasion,
-        frozenContext?.temperature_c ?? weather.temperature_c,
+        frozenContext ? frozenContext.temperature_c : weather.temperature_c,
         blindMode,
         versionDisplay
       ),
@@ -459,11 +457,11 @@ export const StudioPage: React.FC = () => {
         <div>
           <span className="inline-flex items-center gap-2 text-xs font-mono-num font-semibold uppercase tracking-widest text-[#c94f80]">
             <Sparkles className="h-3.5 w-3.5" />
-            Smart Outfit Studio · Tối đa 3 bộ / lượt
+            Smart Outfit Studio
           </span>
           <h1 className="mt-1 text-3xl font-bold text-[#2e1a22]">
             Phối đồ thông minh theo{' '}
-            <span className="font-editorial italic text-[#c94f80]">Ngữ cảnh & Thời tiết</span>
+            <span className="font-editorial italic text-[#c94f80]">Phong cách & Thời tiết</span>
           </h1>
         </div>
       </div>
@@ -478,34 +476,9 @@ export const StudioPage: React.FC = () => {
           >
             <div className="lg:col-span-8 space-y-5 rounded-[30px] border border-[#f3d5e1] bg-white p-6 sm:p-7 shadow-xs">
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-5">
-                <div className="sm:col-span-8">
+                <div className="sm:col-span-12">
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#7a5b68] mb-2.5">
-                  1. Dịp hôm nay
-                  </label>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {(['study', 'presentation', 'leisure'] as Occasion[]).map((occ) => {
-                      const active = occasion === occ;
-                      return (
-                        <button
-                          key={occ}
-                          type="button"
-                          aria-pressed={active} onClick={() => setOccasion(occ)}
-                          className={`rounded-2xl border px-3 py-3 text-xs font-bold transition-all cursor-pointer ${
-                            active
-                              ? 'border-[#d45d8a] bg-gradient-to-r from-[#df709b] to-[#c94f80] text-white shadow-xs'
-                              : 'border-[#f3d5e1] bg-[#fff7fa] text-[#2e1a22] hover:border-[#d45d8a]/50'
-                          }`}
-                        >
-                          {OCCASION_LABEL[occ]}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="sm:col-span-4">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[#7a5b68] mb-2.5">
-                    Giới tính phối
+                    1. Giới tính phối
                   </label>
                   <div className="grid grid-cols-2 rounded-2xl bg-[#fce8f0] p-1 border border-[#f3d5e1]">
                     {(['male', 'female'] as Gender[]).map((g) => (
@@ -553,39 +526,9 @@ export const StudioPage: React.FC = () => {
               <div className="rounded-2xl border border-[#f3d5e1] bg-[#fff7fa] p-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#7a5b68]">
-                    3. Thời tiết
+                    Dự báo thời tiết
                   </span>
-                  <div className="flex gap-1.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setWeather({
-                          temperature_c: 24,
-                          rain_probability: 0.3,
-                          city: 'Hà Nội',
-                          source: 'api',
-                        })
-                      }
-                      className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                        weather.source === 'api'
-                          ? 'bg-[#d45d8a] text-white'
-                          : 'bg-white border border-[#f3d5e1] text-[#7a5b68]'
-                      }`}
-                    >
-                      Mẫu Hà Nội
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setWeather((w) => ({ ...w, source: 'manual' }))}
-                      className={`rounded-full px-3 py-1 font-semibold cursor-pointer ${
-                        weather.source === 'manual'
-                          ? 'bg-[#d45d8a] text-white'
-                          : 'bg-white border border-[#f3d5e1] text-[#7a5b68]'
-                      }`}
-                    >
-                      Tự điều chỉnh
-                    </button>
-                  </div>
+                  <ForecastStatus weather={weather} request={requestWeather} />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -593,30 +536,15 @@ export const StudioPage: React.FC = () => {
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs font-semibold mb-1">
                       <span className="whitespace-nowrap text-[#2e1a22]">Nhiệt độ hiện tại</span>
                       <span className="font-mono-num font-bold text-[#c94f80] whitespace-nowrap">
-                        {weather.temperature_c}°C
+                        {weather.status === 'ready' ? `${weather.temperature_c}°C` : '—'}
                       </span>
                     </div>
                     <div className="text-[11px] font-medium text-[#9e3b63] mb-2 min-h-[16px]">
-                      {advisory.tierLabel}
+                      {weather.status === 'ready' && advisory.tierLabel}
                     </div>
-                    <input
-                      type="range"
-                      min={10}
-                      max={38}
-                      value={weather.temperature_c}
-                      onChange={(e) =>
-                        setWeather((w) => ({
-                          ...w,
-                          temperature_c: Number(e.target.value),
-                          source: 'manual',
-                        }))
-                      }
-                      aria-label="Nhiệt độ hiện tại"
-                      style={{
-                        background: `linear-gradient(to right, #d45d8a 0%, #c94f80 ${tempPct}%, #f5d8e4 ${tempPct}%, #f5d8e4 100%)`,
-                      }}
-                      className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[#c94f80] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#c94f80] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#c94f80] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white"
-                    />
+                    <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-[#f5d8e4]">
+                      <div className="h-full bg-gradient-to-r from-[#d45d8a] to-[#c94f80]" style={{ width: tempPct + '%' }} />
+                    </div>
                     <div className="flex justify-between text-[10px] font-mono-num text-[#7a5b68] mt-1.5">
                       <span>&lt;16°C Rét</span>
                       <span>16-22°C Lạnh</span>
@@ -629,36 +557,18 @@ export const StudioPage: React.FC = () => {
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-xs font-semibold mb-1">
                       <span className="whitespace-nowrap text-[#2e1a22]">Xác suất mưa (3 giờ tới)</span>
                       <span className="font-mono-num font-bold text-[#c94f80] whitespace-nowrap">
-                        {rainPct}%
+                        {rainPct === null ? '—' : `${rainPct}%`}
                       </span>
                     </div>
                     <div className="text-[11px] font-medium text-[#7a5b68] mb-2 min-h-[16px]">
-                      {weather.rain_probability >= 0.55
+                      {weather.rain_probability === null ? '' : weather.rain_probability >= 0.55
                         ? 'Khả năng mưa cao — ưu tiên đồ tối màu'
                         : weather.rain_probability >= 0.35
                           ? 'Có thể mưa nhẹ — chọn giày dễ vệ sinh'
                           : 'Trời khô ráo — linh hoạt phối nhiều kiểu'}
                     </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={100}
-                      value={rainPct}
-                      onChange={(e) =>
-                        setWeather((w) => ({
-                          ...w,
-                          rain_probability: Number(e.target.value) / 100,
-                          source: 'manual',
-                        }))
-                      }
-                      aria-label="Xác suất mưa 3 giờ tới"
-                      style={{
-                        background: `linear-gradient(to right, #d45d8a 0%, #c94f80 ${rainPct}%, #f5d8e4 ${rainPct}%, #f5d8e4 100%)`,
-                      }}
-                      className="w-full h-2 rounded-full appearance-none cursor-pointer accent-[#c94f80] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[#c94f80] [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[#c94f80] [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white"
-                    />
-                    <div className="text-[10px] text-[#7a5b68] mt-1.5">
-                      Mưa cao sẽ tự động giảm ưu tiên giày trắng &amp; vải dễ thấm
+                    <div aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-[#f5d8e4]">
+                      <div className="h-full bg-gradient-to-r from-[#d45d8a] to-[#c94f80]" style={{ width: (rainPct ?? 0) + '%' }} />
                     </div>
                   </div>
                 </div>
@@ -714,19 +624,16 @@ export const StudioPage: React.FC = () => {
               <div className="relative z-10 space-y-5">
                 <div className="flex items-center gap-3.5">
                   <div className="shrink-0">
-                    <AnimatedWeatherScene scene={advisory.scene} size="md" />
+                    {weather.status === 'ready' && <AnimatedWeatherScene scene={advisory.scene} size="md" />}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="text-[11px] font-mono-num uppercase tracking-wider text-[#ffe4ef]">
                       Lựa chọn của bạn
                     </div>
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-lg sm:text-xl font-bold leading-snug">
-                      <span className="whitespace-nowrap">{OCCASION_LABEL[occasion]}</span>
-                      <span className="inline-flex items-center rounded-full bg-white/20 px-2.5 py-0.5 font-mono-num text-sm font-bold text-white whitespace-nowrap">
-                        {weather.temperature_c}°C
-                      </span>
+                      <span>{STYLE_LABEL[stylePref]}</span>
+                      {weather.status === 'ready' && <span className="rounded-full bg-white/20 px-2.5 py-0.5 font-mono-num text-sm">{weather.temperature_c}°C</span>}
                     </div>
-                    <div className="mt-0.5 text-xs text-[#ffe8f1]">{STYLE_LABEL[stylePref]}</div>
                   </div>
                 </div>
 
@@ -739,9 +646,7 @@ export const StudioPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl bg-white/15 p-3 text-xs text-white">
-                  💡 {advisory.reminders[0] || advisory.clothingTip}
-                </div>
+                {weather.status === 'ready' && <div className="text-sm leading-relaxed">💡 {advisory.reminders[0] || advisory.clothingTip}</div>}
               </div>
 
               <div className="relative z-10 space-y-2.5">
@@ -787,7 +692,7 @@ export const StudioPage: React.FC = () => {
               Đang phối đồ cho bạn…
             </h2>
             <p className="mt-1 text-xs text-[#7a5b68] font-mono-num">
-              Chọn những món sẵn sàng phù hợp với thời tiết và dịp bạn chọn.
+              Đang chọn các món sẵn sàng theo phong cách của bạn.
             </p>
           </motion.div>
         )}
@@ -803,8 +708,8 @@ export const StudioPage: React.FC = () => {
             <div className="lg:sticky lg:top-[78px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0bdd1] glass-panel px-4 py-3 shadow-sm">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="text-xs text-[#7a5b68]">
-                  {OCCASION_LABEL[frozenContext?.occasion || occasion]} ·{' '}
-                  {frozenContext?.temperature_c}°C
+                  {STYLE_LABEL[frozenContext?.style_preference ?? stylePref]}
+                  {frozenContext?.temperature_c != null && <span> · {frozenContext.temperature_c}°C</span>}
                   {totalValid > 0 && <span> · Còn {remainingCount} bộ chưa xem</span>}
                 </div>
               </div>
@@ -951,21 +856,6 @@ export const StudioPage: React.FC = () => {
               </div>
             )}
 
-            {lowOccasionWarn && outfits.length > 0 && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0bdd1] bg-[#fce8f0]/70 px-4 py-3 text-xs text-[#9e3b63]">
-                <span>
-                  Tủ đồ hiện có ít món trang trọng. Bạn có thể tham khảo áo khoác hoặc sơ mi.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPage('shopping')}
-                  className="font-bold underline cursor-pointer"
-                >
-                  Xem món lẻ nên bổ sung →
-                </button>
-              </div>
-            )}
-
             {studioRunwayLooks.length > 0 && resultView === 'runway' && (
               <RunwayLookbookStage
                   key={refreshCount}
@@ -1050,17 +940,6 @@ export const StudioPage: React.FC = () => {
                         ))}
                       </div>
 
-                      <div className="space-y-1.5 flex-1">
-                        {outfit.reasons.map((r, rIdx) => (
-                          <div
-                            key={rIdx}
-                            className="flex items-start gap-2 text-xs text-[#2e1a22] leading-snug"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5 text-[#d45d8a] shrink-0 mt-0.5" />
-                            <span>{r.replace(' quy tắc S1', '').replace(/ \(giảm nhẹ ưu tiên.*$/, '')}</span>
-                          </div>
-                        ))}
-                      </div>
 
                       <div className="mt-4 pt-3 border-t border-[#f3d5e1] flex items-center gap-2">
                         <motion.button
@@ -1139,7 +1018,7 @@ export const StudioPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="rounded-2xl bg-white p-4 border border-[#f3d5e1]">
                     <div className="text-xs font-semibold text-[#2e1a22] mb-2">
-                      1. Bộ đồ có phù hợp với dịp bạn chọn?
+                      1. Bộ đồ có hợp với phong cách bạn chọn?
                     </div>
                     <div className="flex gap-1.5">
                       {[1, 2, 3, 4, 5].map((n) => (

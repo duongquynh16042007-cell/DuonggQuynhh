@@ -1,5 +1,9 @@
 # Smart Outfit · frontend_v2
 
+**[Xem trực tiếp Smart Outfit trên GitHack](https://raw.githack.com/duongquynh16042007-cell/DuonggQuynhh/SmartOufits/frontend_v2/dist/index.html)**
+
+Chọn **Thử với tủ đồ mẫu** để trải nghiệm ngay trên trình duyệt.
+
 Thư mục này chứa mã nguồn, hình ảnh, kiểm thử và bản dựng tĩnh của giao diện Smart Outfit trên nhánh `SmartOufits`.
 
 ## Chạy trên máy

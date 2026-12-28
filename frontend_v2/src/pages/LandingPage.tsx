@@ -107,7 +107,7 @@ export const LandingPage: React.FC = () => {
               </span>
             </h1>
             <p className="text-sm sm:text-base text-[#7a5b68] leading-relaxed">
-              Chọn dịp và thời tiết để nhận tối đa <strong>3 gợi ý</strong> từ những món bạn có sẵn.
+              Chọn phong cách để nhận tối đa <strong>3 gợi ý</strong> từ những món bạn có sẵn.
             </p>
           </motion.div>
 
@@ -182,9 +182,6 @@ export const LandingPage: React.FC = () => {
               <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-[#2e1a22]">
                 Bộ sưu tập <span className="font-editorial italic text-brand-deep">nổi bật</span>
               </h2>
-              <p className="mt-1 text-xs sm:text-sm text-[#7a5b68]">
-                Ảnh minh họa từ Fashion Product Images trên Kaggle.
-              </p>
             </div>
             <button
               type="button"
@@ -267,7 +264,7 @@ export const LandingPage: React.FC = () => {
               num: '02',
               icon: CloudRain,
               title: 'Phối đồ theo thời tiết',
-              desc: 'Chọn nhiệt độ và khả năng mưa để tìm chất liệu phù hợp cho ngày hôm nay.',
+              desc: 'Gợi ý chất liệu theo nhiệt độ và khả năng mưa tại khu vực của bạn.',
             },
             {
               num: '03',

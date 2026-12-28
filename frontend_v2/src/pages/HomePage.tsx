@@ -1,3 +1,4 @@
+import { ForecastStatus } from '../components/ForecastStatus';
 import { ProductImage } from '../components/ProductImage';
 import React from 'react';
 import { motion } from 'framer-motion';
@@ -19,14 +20,14 @@ import { GarmentVisual } from '../components/GarmentVisual';
 import { filterItems, getWeatherAdvisory, recommendOutfits } from '../engine/recommender';
 import { AFFILIATE_PRODUCTS } from '../data/mockData';
 import { RunwayLookbookStage } from '../components/RunwayLookbookStage';
-import { outfitsToRunwayLooks } from '../data/runwayMedia';
+import { homeRunwayLooks } from '../data/runwayMedia';
 
 export const HomePage: React.FC = () => {
   const {
     user,
     wardrobe,
     records,
-    weather,
+    weather, requestWeather,
     setPage,
     algoVersion,
     toggleItemAvailable,
@@ -67,13 +68,7 @@ export const HomePage: React.FC = () => {
       new Set(),
       3
     );
-    return outfitsToRunwayLooks(
-      res.outfits,
-      'study',
-      weather.temperature_c,
-      false,
-      `${algoVersion} · Tự động hôm nay`
-    );
+    return homeRunwayLooks(res.outfits, weather.temperature_c);
   }, [wardrobe, userId, user, weather, records, algoVersion]);
 
   return (
@@ -128,15 +123,16 @@ export const HomePage: React.FC = () => {
         transition={{ delay: 0.05 }}
         className="relative overflow-hidden rounded-[28px] border border-[#f3d5e1] bg-gradient-to-r from-white via-[#fff7fa] to-[#fce8f0] p-6 shadow-xs"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        {weather.status !== 'ready' ? <div className="space-y-2">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-brand-deep"><CloudRain className="size-5" />Dự báo thời tiết</h2>
+          <ForecastStatus weather={weather} request={requestWeather} />
+        </div> : <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-5 flex items-center gap-3.5 sm:gap-5 min-w-0">
             <AnimatedWeatherScene scene={advisory.scene} size="lg" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#7a5b68] font-medium">
-                <span>{weather.source === 'api' ? 'Thời tiết mẫu' : 'Thời tiết bạn chọn'}</span>
-                <span className="whitespace-nowrap shrink-0 rounded-full bg-[#fce8f0] px-2 py-0.5 font-mono-num text-[10px] font-semibold text-[#c94f80]">
-                  {weather.source === 'api' ? weather.city : 'Nhập tay'}
-                </span>
+                <span>Thời tiết khu vực của bạn</span>
+                <ForecastStatus weather={weather} request={requestWeather} />
               </div>
               <div className="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3 mt-1">
                 <span className="font-mono-num text-4xl font-extrabold text-[#2e1a22] shrink-0">
@@ -177,7 +173,7 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div>}
       </motion.section>
 
       {/* LIVE 3D RUNWAY PREVIEW FROM YOUR ACTUAL WARDROBE & WEATHER */}
@@ -185,7 +181,7 @@ export const HomePage: React.FC = () => {
         <RunwayLookbookStage
           looks={liveHomeLooks}
           heading="Gợi ý hôm nay."
-          subheading={`Gợi ý từ tủ đồ của bạn cho thời tiết ${weather.temperature_c}°C. Chạm vào số để xem từng món.`}
+          subheading="Chạm vào số để xem từng món."
           ctaLabel="Mở Studio phối đồ"
           onSelectLook={() => setPage('studio')}
           autoplayDefault={true}
@@ -216,7 +212,7 @@ export const HomePage: React.FC = () => {
                   Gợi ý Phối đồ từ Tủ có sẵn
                 </h2>
                 <p className="mt-2 text-sm text-[#ffe8f1] max-w-md leading-relaxed">
-                  Chọn dịp và phong cách để xem tối đa 3 bộ từ những món sẵn sàng trong tủ.
+                  Chọn phong cách để xem tối đa 3 bộ từ những món sẵn sàng trong tủ.
                 </p>
               </div>
               <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/95 text-[#c94f80]">
