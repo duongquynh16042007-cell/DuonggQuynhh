@@ -1,6 +1,6 @@
 # Smart Outfit · frontend_v2
 
-**[Xem trực tiếp Smart Outfit trên GitHack](https://raw.githack.com/duongquynh16042007-cell/DuonggQuynhh/SmartOufits/frontend_v2/dist/index.html)**
+**[Xem trực tiếp Smart Outfit trên GitHack](https://raw.githack.com/duongquynh16042007-cell/DuonggQuynhh/300c2b5f483824713817f6f3240878a368caf2a4/frontend_v2/dist/index.html)**
 
 Chọn **Thử với tủ đồ mẫu** để trải nghiệm ngay trên trình duyệt.
 
