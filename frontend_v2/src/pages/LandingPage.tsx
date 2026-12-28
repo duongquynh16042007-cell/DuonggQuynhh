@@ -148,8 +148,6 @@ export const LandingPage: React.FC = () => {
         >
           <RunwayLookbookStage
             looks={LANDING_RUNWAY_LOOKS}
-            heading="Try the Look."
-            subheading="Khám phá sáu cách phối đồ. Chạm vào số trên người mẫu để xem từng món."
             ctaLabel="Thử phối đồ trong Studio"
             onSelectLook={() => { loginDemo(); setPage('studio'); }}
             secondaryActionLabel="Đăng ký tạo tủ đồ riêng của bạn"

@@ -35,23 +35,15 @@ export interface RunwayLook {
   id: string;
   indexLabel: string; // "01"
   title: string;
-  occasionTag: string;
   weatherTag: string;
-  scoreLabel: string;
-  decisionTimeLabel?: string;
-  versionLabel: string;
   modelImage: string;
-  summaryNote: string;
   pieces: [RunwayPiece, RunwayPiece, RunwayPiece];
 }
 
 interface RunwayLookbookStageProps {
   looks: RunwayLook[];
-  heading?: string;
-  subheading?: string;
   ctaLabel?: string;
   onSelectLook?: (look: RunwayLook) => void;
-  onInspectPiece?: (look: RunwayLook, piece: RunwayPiece) => void;
   secondaryActionLabel?: string;
   onSecondaryAction?: (look: RunwayLook) => void;
   autoplayDefault?: boolean;
@@ -72,11 +64,8 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
   looks,
-  heading = 'Thử Phong Cách.',
-  subheading = 'Chạm vào ghim trên người mẫu hoặc kéo ngang sàn diễn để khám phá từng món đồ phối sẵn.',
   ctaLabel = 'Chọn trọn bộ này',
   onSelectLook,
-  onInspectPiece,
   secondaryActionLabel,
   onSecondaryAction,
   autoplayDefault = true,
@@ -89,13 +78,10 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
   const [playing, setPlaying] = useState(() => autoplayDefault && n > 1 && !reduced);
   const [hovering, setHovering] = useState(false);
   const [detail, setDetail] = useState<RunwayPiece | null>(null);
-  const inspect = (look: RunwayLook, piece: RunwayPiece) => {
+  const inspect = (piece: RunwayPiece) => {
     setPlaying(false);
-    if (onInspectPiece) onInspectPiece(look, piece);
-    else {
-      setDetail(piece);
-      setZoomOpen(true);
-    }
+    setDetail(piece);
+    setZoomOpen(true);
   };
   const [hotPin, setHotPin] = useState<number | null>(null);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -136,7 +122,9 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
     const mode = viewModeRef.current;
 
     if (mode === 'classic') {
-      const Cl = mobile
+      const Cl = compact
+        ? { ax: 0.24, ay: 12, sx: 0.165, sy: 21, sr: 0.77, ex: 0.48, d: Math.min(5, n) }
+        : mobile
         ? { ax: 0.34, ay: 18, sx: 0.24, sy: 26, sr: 0.77, ex: 0.48, d: Math.min(4, n) }
         : { ax: 0.34, ay: 22, sx: 0.145, sy: 48, sr: 0.77, ex: 0.38, d: Math.min(5, n) };
 
@@ -224,7 +212,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
         el.style.pointerEvents = op < 0.3 ? 'none' : 'auto';
       }
     }
-  }, [n]);
+  }, [n, compact]);
 
   const kick = useCallback(() => {
     if (!n || !visible || rafRef.current !== null) return;
@@ -422,9 +410,9 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
     const d = dragMetaRef.current;
     if (d && d.id !== e.pointerId) return;
     if (rect && e.pointerType === 'mouse' && cursor.current) {
-      const label = draggingRef.current ? '↔' : (e.target as Element).closest('[data-pin-btn]') ? 'Xem' : 'Kéo';
+      const label = draggingRef.current ? '↔' : 'Kéo';
       const node = cursor.current;
-      node.style.visibility = 'visible';
+      node.style.visibility = (e.target as Element).closest('[data-pin-btn]') ? 'hidden' : 'visible';
       node.style.transform = 'translate3d(' + (e.clientX - rect.left) + 'px,' + (e.clientY - rect.top) + 'px,0)';
       if (node.textContent !== label) node.textContent = label;
     }
@@ -485,17 +473,18 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
       onMouseEnter={() => setHovering(true)}
       onMouseLeave={() => setHovering(false)}
       className="relative isolate z-0 rounded-[32px] border border-[#f3d5e1] bg-white shadow-[0_24px_70px_-32px_rgba(212,93,138,0.22)] overflow-hidden">
-      <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
+      <div className={compact ? 'grid grid-cols-[minmax(0,1fr)_36%]' : 'grid grid-cols-1 lg:grid-cols-12 min-h-[600px]'}>
         {/* LEFT: PASTEL BLUSH 3D RUNWAY STAGE */}
-        <div className="lg:col-span-8 flex flex-col justify-between bg-gradient-to-b from-[#fffafc] via-[#fff5f9] to-[#fce8f0] relative">
+        <div className={`min-w-0 flex flex-col justify-between bg-gradient-to-b from-[#fffafc] via-[#fff5f9] to-[#fce8f0] relative ${compact ? '' : 'lg:col-span-8'}`}>
           {/* Editorial Top Header */}
-          <div className="relative z-20 flex flex-wrap items-start justify-between gap-3 px-4 sm:px-9 pt-5 sm:pt-7 pb-2">
-            <div>
-              <h2 className="text-3xl sm:text-[42px] font-bold tracking-tight text-[#2e1a22] leading-[1.06]">
-                {heading}
+          <div className={`relative z-20 flex flex-wrap items-start justify-between gap-3 pb-2 ${compact ? 'px-3 pt-4' : 'px-4 sm:px-9 pt-5 sm:pt-7'}`}>
+            <div className={compact ? 'w-full' : 'flex-1 min-w-[min(100%,15rem)]'}>
+              <h2 className={`font-bold tracking-tight text-[#2e1a22] leading-[1.06] ${compact ? 'text-xl' : 'text-3xl sm:text-[42px]'}`}>
+                Try the Look.
               </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-[#7a5b68] max-w-md">{subheading}</p>
-              {onInspectPiece && <p className="mt-2 text-xs text-muted">Ảnh người mẫu chỉ minh họa phom dáng.</p>}
+              {!compact && <p className="mt-1.5 text-xs sm:text-sm text-[#7a5b68] max-w-md">
+                Khám phá sáu cách phối đồ. Chạm vào số trên người mẫu để xem từng món.
+              </p>}
             </div>
 
             <div className="flex items-center gap-2">
@@ -552,7 +541,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
               if (!e.currentTarget.hasPointerCapture(e.pointerId)) handlePointerUp(e);
             }}
             className={`relative isolate z-0 w-full select-none touch-pan-y overflow-hidden ${
-              compact ? 'h-[410px] sm:h-[450px]' : 'h-[440px] sm:h-[510px]'
+              compact ? 'h-[265px]' : 'h-[440px] sm:h-[510px]'
             } ${isDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
           >
             {/* Subtle studio radial floor glow */}
@@ -588,7 +577,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                     }
                   }}
                   className={`absolute bottom-0 left-0 origin-bottom will-change-transform ${
-                    compact ? 'h-[345px] sm:h-[385px]' : 'h-[375px] sm:h-[445px]'
+                    compact ? 'h-[225px]' : 'h-[375px] sm:h-[445px]'
                   } ${isFront ? '' : 'cursor-pointer'}`}
                 >
                   {/* Contact Floor Shadow */}
@@ -631,7 +620,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                             onClick={(e) => {
                               e.stopPropagation();
                               setHotPin(pinNum);
-                              inspect(look, piece);
+                              inspect(piece);
                             }}
                             style={{ left: `${piece.pinX}%`, top: `${piece.pinY}%` }}
                             className={`absolute -translate-x-1/2 -translate-y-1/2 z-30 flex h-7 w-7 items-center justify-center rounded-full font-mono-num text-[11px] font-bold shadow-lg transition-colors cursor-pointer ${
@@ -654,7 +643,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
           </div>
 
           {/* Editorial Bottom Timeline Progress Bar (exact runway-main signature!) */}
-          <div className="relative z-20 flex items-center justify-between gap-1.5 sm:gap-4 border-t border-[#f3d5e1] bg-[#fff9fb]/90 px-3 sm:px-8 py-3.5 sm:py-4 backdrop-blur-xs">
+          <div className={`relative z-20 flex items-center justify-between border-t border-[#f3d5e1] bg-[#fff9fb]/90 backdrop-blur-xs ${compact ? 'gap-1 px-1 py-2' : 'gap-1.5 sm:gap-4 px-3 sm:px-8 py-3.5 sm:py-4'}`}>
             <button
               type="button"
               onClick={() => {
@@ -668,7 +657,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
               <ArrowLeft className="h-4 w-4" />
             </button>
 
-            <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
+            <div className={`flex min-w-0 flex-1 items-center overflow-x-auto no-scrollbar ${compact ? 'gap-1' : 'gap-2 sm:gap-3'}`}>
               {looks.map((look, idx) => {
                 const active = idx === activeIndex;
                 return (
@@ -682,7 +671,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                     aria-label={`${look.indexLabel} · ${look.title}`}
                     aria-current={active ? 'true' : undefined}
                     className={`group box-border flex flex-col items-start justify-center overflow-hidden px-0 py-1 text-left transition-colors cursor-pointer ${
-                      active
+                      compact ? 'flex-1 min-w-[13px]' : active
                         ? 'flex-1 min-w-[32px] sm:flex-[2.4]'
                         : 'shrink-0 w-[28px] sm:w-auto sm:flex-1 sm:min-w-[34px]'
                     }`}
@@ -709,7 +698,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                       >
                         {look.indexLabel}
                       </span>
-                      {active && (
+                      {active && !compact && (
                         <span className="hidden sm:inline min-w-0 flex-1 truncate text-[11px] font-medium text-[#7a5b68]">
                           {look.title}
                         </span>
@@ -749,19 +738,19 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
         </div>
 
         {/* RIGHT: EDITORIAL STICKY "IN THIS LOOK · 3 PIECES" INSPECTOR PANEL */}
-        <div className="lg:col-span-4 flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#f3d5e1] bg-white">
-          <div className="p-4 xl:p-6 flex-1 flex flex-col">
+        <div className={`min-w-0 flex flex-col justify-between border-[#f3d5e1] bg-white ${compact ? 'border-l' : 'lg:col-span-4 border-t lg:border-t-0 lg:border-l'}`}>
+          <div className={`flex-1 flex flex-col ${compact ? 'p-2.5 pt-4' : 'p-4 xl:p-6'}`}>
             {/* Panel Header */}
             <div className="flex items-center justify-between pb-4 border-b border-[#f7e2ea]">
-              <div>
-                <div className="text-base font-bold text-[#2e1a22]">Trong bộ này</div>
+              <div aria-live="polite" aria-atomic="true">
+                <div className={`font-bold text-[#2e1a22] ${compact ? 'text-sm' : 'text-base'}`}>Trong bộ này</div>
                 <div className="text-[11px] text-[#7a5b68] mt-0.5">
-                  {[currentLook.occasionTag, currentLook.weatherTag].filter(Boolean).join(' · ')}
+                  {[currentLook.title, currentLook.weatherTag].filter(Boolean).join(' · ')}
                 </div>
               </div>
-              <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[#c94f80]">
+              {!compact && <span className="font-mono-num text-[11px] font-semibold uppercase tracking-widest text-[#c94f80]">
                 3 MÓN
-              </span>
+              </span>}
             </div>
 
               <motion.div
@@ -769,7 +758,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                   initial={reduced || isDragging ? false : { opacity: 0.65, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.18 }}
-                className="mt-4 flex-1 flex flex-col"
+                className={compact ? 'mt-1' : 'mt-4 flex-1 flex flex-col'}
               >
                 {/* 3 Piece Rows (hover syncs with pins on model!) */}
                 <div className="divide-y divide-[#f7e2ea] flex-1">
@@ -777,17 +766,19 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                     const pinNum = pIdx + 1;
                     const isHot = hotPin === pinNum;
                     return (
-                      <div
+                      <button
                         key={piece.id}
+                        type="button"
+                        aria-label={`Xem ${piece.name}`}
                         onMouseEnter={() => setHotPin(pinNum)}
                         onMouseLeave={() => setHotPin(null)}
-                        onClick={() => inspect(currentLook, piece)}
-                        className={`group flex items-center gap-3.5 py-4 px-2 -mx-2 rounded-2xl transition-colors cursor-pointer ${
+                        onClick={() => inspect(piece)}
+                        className={`group flex w-full items-center rounded-2xl transition-colors cursor-pointer ${compact ? 'flex-col gap-1 py-2 text-center' : 'gap-3.5 py-4 text-left'} ${
                           isHot ? 'bg-[#fce8f0]/80' : 'hover:bg-[#fff7fa]'
                         }`}
                       >
                         {/* Thumbnail with numbered corner pill */}
-                        <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-xl bg-white border border-[#f3d5e1] p-1 overflow-hidden shadow-2xs">
+                        <div className={`relative flex shrink-0 items-center justify-center rounded-xl bg-white border border-[#f3d5e1] p-1 overflow-hidden shadow-2xs ${compact ? 'size-16' : 'size-20'}`}>
                           {piece.image ? (
                             <ProductImage
                               src={piece.image} visualType={piece.visualType}
@@ -820,30 +811,20 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="font-mono-num text-[10px] uppercase tracking-wider text-[#7a5b68]">
-                            {piece.slotLabel.split(' · ').slice(0, 2).join(' · ')}
-                          </div>
-                          <div className="text-sm font-bold text-[#2e1a22] break-words mt-0.5">
+                          {!compact && <div className="font-mono-num text-[10px] uppercase tracking-wider text-[#7a5b68]">
+                            {piece.slotLabel}
+                          </div>}
+                          <div className={`font-bold text-[#2e1a22] break-words mt-0.5 ${compact ? 'min-h-7 text-[11px] leading-[14px]' : 'text-sm'}`}>
                             {piece.name}
                           </div>
-                          <div className="text-xs text-[#7a5b68] mt-0.5 break-words">
+                          {!compact && <div className="text-xs text-[#7a5b68] mt-0.5 break-words">
                             {piece.subtitle}
-                          </div>
+                          </div>}
                         </div>
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            inspect(currentLook, piece);
-                          }}
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#7a5b68] hover:bg-[#d45d8a] hover:text-white transition-colors cursor-pointer"
-                          title={onInspectPiece ? 'Chỉnh món này' : 'Xem món này'}
-                          aria-label={`${onInspectPiece ? 'Chỉnh' : 'Xem'} ${piece.name}`}
-                        >
+                        {!compact && <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#7a5b68] group-hover:bg-[#d45d8a] group-hover:text-white transition-colors">
                           <Plus className="h-4 w-4" />
-                        </button>
-                      </div>
+                        </span>}
+                      </button>
                     );
                   })}
                 </div>
@@ -852,12 +833,12 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
           </div>
 
           {/* Pinned High-Contrast Footer CTA (mirrors runway-main bottom bar) */}
-          <div className="border-t border-[#f3d5e1] bg-[#fff9fb] p-5 space-y-3">
+          {onSelectLook && <div className="border-t border-[#f3d5e1] bg-[#fff9fb] p-5 space-y-3">
             <motion.button
               whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.985 }}
               type="button"
-              onClick={() => onSelectLook?.(currentLook)}
+              onClick={() => { setPlaying(false); onSelectLook(currentLook); }}
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#df709b] to-[#c94f80] py-3.5 text-sm font-semibold text-white hover:opacity-95 transition-opacity cursor-pointer shadow-sm shadow-[#d45d8a]/25"
             >
               <Check className="h-4 w-4" />
@@ -874,7 +855,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
                 {secondaryActionLabel}
               </button>
             )}
-          </div>
+          </div>}
         </div>
       </div>
 
@@ -887,6 +868,7 @@ export const RunwayLookbookStage: React.FC<RunwayLookbookStageProps> = ({
             {zoomOpen && (
               <motion.div
                 ref={dialogFocus} role="dialog" aria-modal="true" aria-label={detail?.name || currentLook.title}
+                style={{ maxHeight: 'none' }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}

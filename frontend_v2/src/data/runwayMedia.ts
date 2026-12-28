@@ -4,16 +4,10 @@ import { Outfit, WardrobeItem } from '../types/smartOutfit';
 import type { RunwayLook, RunwayPiece } from '../components/RunwayLookbookStage';
 import { RailGarmentItem } from '../components/WardrobeRailStage';
 import { OrbitShoeItem } from '../components/OrbitShowcase';
-import { FORMALITY_LABEL, OCCASION_LABEL, WARMTH_LABEL } from '../engine/recommender';
+import { type FilterResult, FORMALITY_LABEL, WARMTH_LABEL } from '../engine/recommender';
 
-export const RUNWAY_MODEL_IMAGES = [
-  './runway/models/look-1.png',
-  './runway/models/look-2.png',
-  './runway/models/look-3.png',
-  './runway/models/look-4.png',
-  './runway/models/look-5.png',
-  './runway/models/look-6.png',
-];
+// The lookbook follows the source photo numbers. Never reorder the shopping catalog.
+const runwayPhotos = [...photographedLooks].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
 
 export function styleLabel(name: string) {
   return name.replace(/ · Kaggle$/i, '');
@@ -61,256 +55,74 @@ export function buildWardrobeRailItems(wardrobe: WardrobeItem[]): RailGarmentIte
   return items;
 }
 
-type TopSilhouetteKind = 'hoodie' | 'sweater' | 'shirt' | 'tee' | 'blazer' | 'polo';
-
-function inferTopKind(item: WardrobeItem): TopSilhouetteKind {
-  const txt = `${item.name} ${item.style_name}`.toLowerCase();
-  if (item.visual_type === 'blazer' || txt.includes('blazer') || txt.includes('khoác')) {
-    return 'blazer';
-  }
-  if (txt.includes('hoodie')) return 'hoodie';
-  if (
-    item.visual_type === 'sweater' ||
-    item.visual_type === 'cardigan' ||
-    txt.includes('sweatshirt') ||
-    txt.includes('áo len') ||
-    txt.includes('nỉ')
-  ) {
-    return 'sweater';
-  }
-  if (item.visual_type === 'polo' || txt.includes('polo')) return 'polo';
-  if (item.visual_type === 'tshirt' || txt.includes('áo thun') || txt.includes('boxy')) {
-    return 'tee';
-  }
-  return 'shirt';
-}
-
-interface RunwayModelProfile {
-  image: string;
-  topColors: string[];
-  bottomColors: string[];
-  topKinds: TopSilhouetteKind[];
-  formalities: string[];
-  warmths: string[];
-  shoeTypes: string[];
-  shoeColors: string[];
-  colorHints?: string[];
-}
-
-const RUNWAY_MODEL_PROFILES: RunwayModelProfile[] = [
-  {
-    // Charcoal/dark-grey knit crewneck + blue jeans + grey/white sneakers
-    image: './runway/models/look-1.png',
-    topColors: ['gray', 'blue'],
-    bottomColors: ['blue', 'gray'],
-    topKinds: ['hoodie', 'sweater'],
-    formalities: ['casual', 'smart_casual'],
-    warmths: ['warm', 'medium'],
-    shoeTypes: ['sneakers'],
-    shoeColors: ['white', 'gray'],
-    colorHints: ['xám', 'tro', 'grey', 'charcoal'],
-  },
-  {
-    // Bright white short-sleeve top + washed blue/grey wide denim + light/black sneakers
-    image: './runway/models/look-2.png',
-    topColors: ['white'],
-    bottomColors: ['gray', 'blue'],
-    topKinds: ['shirt', 'tee'],
-    formalities: ['formal', 'smart_casual', 'casual'],
-    warmths: ['light'],
-    shoeTypes: ['sneakers'],
-    shoeColors: ['white', 'black'],
-    colorHints: ['trắng', 'white', 'oxford'],
-  },
-  {
-    // Olive green chunky ribbed sweater + brown tailored wide pants + brown leather derby/boots
-    image: './runway/models/look-3.png',
-    topColors: ['other'],
-    bottomColors: ['other', 'gray', 'black'],
-    topKinds: ['hoodie', 'sweater'],
-    formalities: ['casual', 'smart_casual'],
-    warmths: ['warm', 'medium'],
-    shoeTypes: ['derby_boots'],
-    shoeColors: ['other'],
-    colorHints: ['rêu', 'xanh lá', 'olive', 'moss'],
-  },
-  {
-    // Black boxy short-sleeve tee + wide light-blue denim + all-white sneakers
-    image: './runway/models/look-4.png',
-    topColors: ['black'],
-    bottomColors: ['blue', 'black'],
-    topKinds: ['tee', 'polo'],
-    formalities: ['casual'],
-    warmths: ['light'],
-    shoeTypes: ['sneakers'],
-    shoeColors: ['white'],
-    colorHints: ['đen', 'black', 'boxy'],
-  },
-  {
-    // Deep brown/espresso top + charcoal dark wide trousers + black leather derby/formal shoes
-    image: './runway/models/look-5.png',
-    topColors: ['blue', 'black', 'other'],
-    bottomColors: ['black', 'gray'],
-    topKinds: ['blazer', 'shirt'],
-    formalities: ['formal', 'smart_casual'],
-    warmths: ['medium', 'warm'],
-    shoeTypes: ['loafers', 'derby_boots'],
-    shoeColors: ['black'],
-    colorHints: ['navy', 'blazer', 'mận', 'nâu', 'plum'],
-  },
-  {
-    // Light grey/cream minimal crewneck sweatshirt + blue jeans + white/black-accent sneakers
-    image: './runway/models/look-6.png',
-    topColors: ['other', 'gray', 'white'],
-    bottomColors: ['blue', 'gray'],
-    topKinds: ['sweater', 'hoodie'],
-    formalities: ['smart_casual', 'casual'],
-    warmths: ['warm', 'medium'],
-    shoeTypes: ['sneakers'],
-    shoeColors: ['white'],
-    colorHints: ['be kem', 'kem', 'cream', 'beige', 'sáng'],
-  },
-];
-
-function hashString(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) {
-    h = (h * 31 + s.charCodeAt(i)) | 0;
-  }
-  return Math.abs(h);
-}
-
-// Choose a distinct model for each suggestion before building the view.
-function rankModels(outfits: Outfit[]) {
-  const usedModels = new Set<string>();
-
-  return outfits.map((outfit, idx) => {
-    if (usedModels.size >= RUNWAY_MODEL_PROFILES.length) {
-      usedModels.clear();
-    }
-
-    const { top, bottom, footwear } = outfit.items;
-    const topKind = inferTopKind(top);
-    const topText = `${top.name} ${top.style_name}`.toLowerCase();
-    const idSeed = hashString(outfit.outfit_id);
-
-    let bestModel = RUNWAY_MODEL_IMAGES[idx % RUNWAY_MODEL_IMAGES.length];
-    let bestScore = -1;
-
-    for (let mIdx = 0; mIdx < RUNWAY_MODEL_PROFILES.length; mIdx++) {
-      const profile = RUNWAY_MODEL_PROFILES[mIdx];
-      if (usedModels.has(profile.image)) continue;
-
-      let score = 0;
-      if (profile.topColors.includes(top.color_group)) score += 3.5;
-      if (profile.topKinds.includes(topKind)) score += 4;
-      if (profile.colorHints?.some((hint) => topText.includes(hint))) score += 2.5;
-      if (profile.bottomColors.includes(bottom.color_group)) score += 2;
-      if (profile.shoeTypes.includes(footwear.visual_type)) score += 3;
-      if (profile.shoeColors.includes(footwear.color_group)) score += 1.5;
-      if (profile.formalities.includes(top.formality)) score += 1.2;
-      if (profile.warmths.includes(top.warmth)) score += 1;
-      // Deterministic tiny tie-breaker so different outfits with similar tops distribute cleanly
-      score += ((idSeed + mIdx * 7) % 10) * 0.04;
-
-      if (score > bestScore) {
-        bestScore = score;
-        bestModel = profile.image;
-      }
-    }
-
-    usedModels.add(bestModel);
-
-    return bestModel;
+// A photograph and its three pins always travel together, regardless of the
+// user's wardrobe, recommendation order or current viewing mode.
+function photographedLook(look: typeof runwayPhotos[number], index: number, tempC: number | null): RunwayLook {
+  const detail = (piece: typeof look.pieces[number], i: number): RunwayPiece => ({
+    id: piece.id, name: piece.name, subtitle: piece.description,
+    slotLabel: '0' + (i + 1) + ' · ' + slotNames[piece.slot],
+    image: piecePhoto(look.id, piece.slot), visualType: piece.visual, swatchHex: piece.swatch,
+    pinX: piece.pin[0], pinY: piece.pin[1],
   });
+  return {
+    id: look.id, indexLabel: String(index + 1).padStart(2, '0'), title: look.title,
+    modelImage: look.image, weatherTag: tempC === null ? '' : `${tempC}°C`,
+    pieces: [detail(look.pieces[0], 0), detail(look.pieces[1], 1), detail(look.pieces[2], 2)],
+  };
 }
 
-export function outfitsToRunwayLooks(
-  outfits: Outfit[],
-  occasion: 'study' | 'presentation' | 'leisure' | 'any',
-  tempC: number | null,
-  blindMode: boolean,
-  versionLabel: string
-): RunwayLook[] {
-  const models = rankModels(outfits);
-  return outfits.map((outfit, idx) => {
-    const { top, bottom } = outfit.items;
-    const pct = Math.max(0, Math.min(100, Math.round(outfit.score * 100)));
+export const LANDING_RUNWAY_LOOKS = runwayPhotos.map((look, i) => photographedLook(look, i, null));
 
-    return {
-      id: outfit.outfit_id,
-      indexLabel: `0${idx + 1}`,
-      title: `${styleLabel(top.style_name)} × ${styleLabel(bottom.style_name)}`,
-      occasionTag: occasion === 'any' ? '' : OCCASION_LABEL[occasion],
-      weatherTag: tempC === null ? '' : `${tempC}°C`,
-      scoreLabel: blindMode ? `${pct}% phù hợp` : `Điểm ${outfit.score.toFixed(2)}`,
-      decisionTimeLabel: `Tổ hợp xếp hạng #${idx + 1} trong tủ đồ hiện tại`,
-      versionLabel,
-      modelImage: models[idx],
-      summaryNote: outfit.reasons.join(' · '),
-      pieces: [
-        {
-          id: outfit.items.top.item_id,
-          slotLabel: '01 · Áo',
-          name: outfit.items.top.name,
-          subtitle: `${styleLabel(outfit.items.top.style_name)} · ${WARMTH_LABEL[outfit.items.top.warmth]}`,
-          image: outfit.items.top.image_url,
-          visualType: outfit.items.top.visual_type,
-          swatchHex: outfit.items.top.swatch_hex,
-          pinX: 50,
-          pinY: 36,
-        },
-        {
-          id: outfit.items.bottom.item_id,
-          slotLabel: '02 · Quần',
-          name: outfit.items.bottom.name,
-          subtitle: `${styleLabel(outfit.items.bottom.style_name)} · ${WARMTH_LABEL[outfit.items.bottom.warmth]}`,
-          image: outfit.items.bottom.image_url,
-          visualType: outfit.items.bottom.visual_type,
-          swatchHex: outfit.items.bottom.swatch_hex,
-          pinX: 51,
-          pinY: 65,
-        },
-        {
-          id: outfit.items.footwear.item_id,
-          slotLabel: '03 · Giày',
-          name: outfit.items.footwear.name,
-          subtitle: `${styleLabel(outfit.items.footwear.style_name)}`,
-          image: outfit.items.footwear.image_url,
-          visualType: outfit.items.footwear.visual_type,
-          swatchHex: outfit.items.footwear.swatch_hex,
-          pinX: 52,
-          pinY: 91,
-        },
-      ],
-    };
-  });
+type Photo = typeof runwayPhotos[number];
+
+function pieceSimilarity(photo: Photo, piece: Photo['pieces'][number], item: WardrobeItem) {
+  // A legacy wardrobe entry may be drawn with the same fallback tile.
+  // Prefer an actual saved photo over a display-only substitution.
+  const image = piecePhoto(photo.id, piece.slot);
+  if (item.image_url === image) return 9;
+  if (catalogPhoto(item.image_url ?? '') === image) return 8;
+  // Prefer the same garment type, then its color. Resolve ties between shades
+  // (including the broad 'other' group) with the two existing RGB swatches.
+  const rgb = (hex: string) => parseInt(hex.slice(1), 16);
+  const a = rgb(item.swatch_hex);
+  const b = rgb(piece.swatch);
+  const difference = [0, 8, 16].reduce((sum, shift) =>
+    sum + Math.abs(((a >> shift) & 255) - ((b >> shift) & 255)), 0);
+  const color = item.color_group === piece.color && piece.color !== 'other';
+  return (item.visual_type === piece.visual ? 4 : 0) + (color ? 2 : 0) + 1 - difference / 765;
 }
 
-// The home and welcome stages show photographed outfits. Use one record
-// for all three pins, full-length product thumbnails and detail dialogs.
-function photographedRunway(images: string[], tempC: number | null): RunwayLook[] {
-  return images.flatMap((modelImage, index) => {
-    const look = photographedLooks.find(candidate => candidate.image === modelImage);
-    if (!look) return [];
-    const detail = (piece: typeof look.pieces[number], i: number): RunwayPiece => ({
-      id: piece.id, name: piece.name, subtitle: piece.description,
-      slotLabel: '0' + (i + 1) + ' · ' + slotNames[piece.slot],
-      image: piecePhoto(look.id, piece.slot), visualType: piece.visual, swatchHex: piece.swatch,
-      pinX: piece.pin[0], pinY: piece.pin[1],
-    });
-    return [{
-      id: look.id, indexLabel: String(index + 1).padStart(2, '0'), title: look.title, modelImage: look.image,
-      occasionTag: look.title, weatherTag: tempC === null ? '' : `${tempC}°C`, scoreLabel: '', versionLabel: '', summaryNote: '',
-      pieces: [detail(look.pieces[0], 0), detail(look.pieces[1], 1), detail(look.pieces[2], 2)],
-    } satisfies RunwayLook];
-  });
+function similarity(photo: Photo, outfit: Outfit) {
+  return photo.pieces.reduce((sum, piece) => sum + pieceSimilarity(photo, piece, outfit.items[piece.slot]), 0);
 }
 
-export const LANDING_RUNWAY_LOOKS = photographedRunway(RUNWAY_MODEL_IMAGES, null);
+// Only the editor may use alternatives. Never write these items to the
+// photographed look or automatically confirm a selection.
+export function closestWardrobeItems(lookId: string, wardrobe: FilterResult): Outfit['items'] | undefined {
+  const photo = runwayPhotos.find(candidate => candidate.id === lookId);
+  if (!photo || !wardrobe.tops.length || !wardrobe.bottoms.length || !wardrobe.footwear.length) return;
+  const best = (piece: Photo['pieces'][number], items: WardrobeItem[]) =>
+    items.reduce((a, b) => pieceSimilarity(photo, piece, b) > pieceSimilarity(photo, piece, a) ? b : a);
+  return {
+    top: best(photo.pieces[0], wardrobe.tops),
+    bottom: best(photo.pieces[1], wardrobe.bottoms),
+    footwear: best(photo.pieces[2], wardrobe.footwear),
+  };
+}
 
-export function homeRunwayLooks(outfits: Outfit[], tempC: number | null): RunwayLook[] {
-  return photographedRunway(rankModels(outfits), tempC);
+// Recommendations affect the order only. Fill the remaining positions with
+// other photos so even a single recommendation has the complete six-look stage.
+export function recommendedRunwayLooks(outfits: Outfit[], tempC: number | null): RunwayLook[] {
+  if (!outfits.length) return [];
+  const remaining = [...runwayPhotos];
+  const ordered: typeof runwayPhotos = [];
+  for (const outfit of outfits) {
+    if (!remaining.length) break;
+    const best = remaining.reduce((a, b) => similarity(b, outfit) > similarity(a, outfit) ? b : a);
+    ordered.push(best);
+    remaining.splice(remaining.indexOf(best), 1);
+  }
+  return [...ordered, ...remaining].map((photo, i) => photographedLook(photo, i, tempC));
 }
 
 export const ORBIT_SHOES: OrbitShoeItem[] = [

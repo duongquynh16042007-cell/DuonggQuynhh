@@ -23,7 +23,6 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '../context/AppStore';
 import {
-  AlgoVersion,
   Gender,
   Occasion,
   Outfit,
@@ -42,15 +41,9 @@ import { GarmentVisual } from '../components/GarmentVisual';
 import { AnimatedWeatherScene } from '../components/AnimatedWeatherScene';
 import { AFFILIATE_PRODUCTS } from '../data/mockData';
 import { RunwayLookbookStage } from '../components/RunwayLookbookStage';
-import { outfitsToRunwayLooks } from '../data/runwayMedia';
+import { LANDING_RUNWAY_LOOKS, closestWardrobeItems, recommendedRunwayLooks } from '../data/runwayMedia';
 
 type StudioPhase = 'context' | 'mixing' | 'results' | 'completed' | 'abandoned';
-
-const BLIND_LABELS: Record<AlgoVersion, string> = {
-  'v1.0': 'Phiên bản A',
-  'v2.0': 'Phiên bản B',
-  'v3.0': 'Phiên bản C',
-};
 
 const QUICK_CHAT_CHIPS = [
   'Muốn tone màu sáng hơn',
@@ -112,7 +105,7 @@ export const StudioPage: React.FC = () => {
   const [chatInput, setChatInput] = useState('');
   const [chatMessages, setChatMessages] = useState<Array<{ role: 'user' | 'ai'; text: string }>>([]);
 
-  const [editingOutfit, setEditingOutfit] = useState<Outfit | null>(null);
+  const [editingOutfit, setEditingOutfit] = useState<{ reference?: string } | null>(null);
   const [editTopId, setEditTopId] = useState('');
   const [editBottomId, setEditBottomId] = useState('');
   const [editFootwearId, setEditFootwearId] = useState('');
@@ -386,11 +379,11 @@ export const StudioPage: React.FC = () => {
     });
   };
 
-  const openEditOutfit = (outfit: Outfit) => {
-    setEditingOutfit(outfit);
-    setEditTopId(outfit.items.top.item_id);
-    setEditBottomId(outfit.items.bottom.item_id);
-    setEditFootwearId(outfit.items.footwear.item_id);
+  const openEditOutfit = (items: Outfit['items'], reference?: string) => {
+    setEditingOutfit({ reference });
+    setEditTopId(items.top.item_id);
+    setEditBottomId(items.bottom.item_id);
+    setEditFootwearId(items.footwear.item_id);
     setLockedSlots({ top: false, bottom: false, footwear: false });
   };
 
@@ -438,19 +431,12 @@ export const StudioPage: React.FC = () => {
       (p.category === 'footwear' && !filteredWardrobe.footwear.length))
   ).slice(0, 3);
 
-  const versionDisplay = blindMode ? BLIND_LABELS[algoVersion] : algoVersion;
-
-  const studioRunwayLooks = useMemo(
-    () =>
-      outfitsToRunwayLooks(
-        outfits,
-        frozenContext?.occasion || occasion,
-        frozenContext ? frozenContext.temperature_c : weather.temperature_c,
-        blindMode,
-        versionDisplay
-      ),
-    [outfits, frozenContext, occasion, weather.temperature_c, blindMode, versionDisplay]
-  );
+  const studioRunwayLooks = useMemo(() => {
+    if (!outfits.length) return [];
+    // Open on the same six looks as the welcome page. A remix prioritizes
+    // photos close to the new recommendations, without changing their pieces.
+    return refreshCount ? recommendedRunwayLooks(outfits, null) : LANDING_RUNWAY_LOOKS;
+  }, [outfits, refreshCount]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 pb-24 sm:px-6 lg:px-8 space-y-6">
@@ -706,7 +692,7 @@ export const StudioPage: React.FC = () => {
             transition={{ duration: 0.2 }}
             className="space-y-6"
           >
-            <div className="lg:sticky lg:top-[78px] z-30 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0bdd1] glass-panel px-4 py-3 shadow-sm">
+            <div className={`${resultView === 'cards' ? 'lg:sticky lg:top-[78px] z-30' : ''} flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#f0bdd1] glass-panel px-4 py-3 shadow-sm`}>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="text-xs text-[#7a5b68]">
                   {STYLE_LABEL[frozenContext?.style_preference ?? stylePref]}
@@ -859,24 +845,15 @@ export const StudioPage: React.FC = () => {
 
             {studioRunwayLooks.length > 0 && resultView === 'runway' && (
               <RunwayLookbookStage
-                  key={refreshCount}
-                  looks={studioRunwayLooks}
-                heading="Try the Look."
-                  subheading="Chạm vào số trên người mẫu để đổi từng món."
-                  ctaLabel="Chọn bộ này"
+                key={refreshCount}
+                looks={studioRunwayLooks}
+                ctaLabel="Phối tương tự từ tủ đồ"
                 onSelectLook={(look) => {
-                  const found = outfits.find((o) => o.outfit_id === look.id);
-                  if (found) handleSelectOutfit(found);
+                  const items = closestWardrobeItems(look.id, filteredWardrobe);
+                  if (items) openEditOutfit(items, look.title);
                 }}
-                onInspectPiece={(look) => {
-                  const found = outfits.find((o) => o.outfit_id === look.id);
-                  if (found) openEditOutfit(found);
-                }}
-                  secondaryActionLabel="Chỉnh sửa từng món"
-                onSecondaryAction={(look) => {
-                  const found = outfits.find((o) => o.outfit_id === look.id);
-                  if (found) openEditOutfit(found);
-                }}
+                secondaryActionLabel={`Xem ${outfits.length} bộ chi tiết`}
+                onSecondaryAction={() => setResultView('cards')}
                 autoplayDefault={false}
               />
             )}
@@ -955,7 +932,7 @@ export const StudioPage: React.FC = () => {
                         </motion.button>
                         <button
                           type="button"
-                          onClick={() => openEditOutfit(outfit)}
+                          onClick={() => openEditOutfit(outfit.items)}
                           className="flex items-center gap-1 rounded-2xl border border-[#f3d5e1] bg-[#fff7fa] px-3.5 py-3 text-xs font-semibold text-[#2e1a22] hover:border-[#d45d8a] hover:text-[#c94f80] transition-colors cursor-pointer"
                             title="Chỉnh sửa các món trong bộ này"
                         >
@@ -1283,7 +1260,9 @@ export const StudioPage: React.FC = () => {
                     Chỉnh sửa từng món trong bộ đồ
                   </span>
                   <h3 className="text-lg font-bold text-[#2e1a22]">
-                    Giữ lại món bạn thích & hoán đổi món chưa ưng
+                    {editingOutfit.reference
+                      ? `Phối theo mẫu “${editingOutfit.reference}” bằng đồ trong tủ của bạn`
+                      : 'Giữ lại món bạn thích & hoán đổi món chưa ưng'}
                   </h3>
                 </div>
                 <button

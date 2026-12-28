@@ -1,6 +1,8 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { existsSync, mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -12,11 +14,12 @@ const vite = await createServer({
 });
 after(() => vite.close());
 const load = name => vite.ssrLoadModule('/src/' + name + '.ts');
-const { homeRunwayLooks, LANDING_RUNWAY_LOOKS, outfitsToRunwayLooks } = await load('data/runwayMedia');
+const { recommendedRunwayLooks, LANDING_RUNWAY_LOOKS, closestWardrobeItems } = await load('data/runwayMedia');
+const { RunwayLookbookStage } = await vite.ssrLoadModule('/src/components/RunwayLookbookStage.tsx');
 const { piecePhoto } = await load('data/productPhotos');
 const { looks } = await load('pages/shopping/looks');
 const { createSampleWardrobe } = await load('data/mockData');
-const { recommendOutfits } = await load('engine/recommender');
+const { filterItems, recommendOutfits } = await load('engine/recommender');
 const { forecastUrl, readForecast } = await load('engine/forecast');
 const { recognizeProduct, slotForType } = await load('engine/productRecognition');
 const { advance } = await load('components/stageMotion');
@@ -30,16 +33,22 @@ const context = {
 };
 const recommend = () => recommendOutfits(wardrobe, context, [], 'v3.0', new Set(), 6);
 
-test('home pins, photographs and dialog details stay together in different runway orders', () => {
+test('home and Studio keep pins, photographs and dialog details together in different runway orders', () => {
   const before = JSON.stringify(wardrobe);
   const { outfits } = recommend();
   assert.equal(outfits.length, 6);
-  for (const runway of [homeRunwayLooks(outfits, null), homeRunwayLooks([...outfits].reverse(), null), LANDING_RUNWAY_LOOKS]) {
+  for (const runway of [
+    recommendedRunwayLooks(outfits, null), recommendedRunwayLooks([...outfits].reverse(), null),
+    recommendedRunwayLooks(outfits.slice(0, 3), null), recommendedRunwayLooks(outfits.slice(0, 1), null),
+    LANDING_RUNWAY_LOOKS,
+  ]) {
+    assert.equal(runway.length, 6);
     assert.equal(new Set(runway.map(actor => actor.id)).size, 6);
     for (const actor of runway) {
       const look = looks.find(l => l.image === actor.modelImage);
       assert.ok(look && existsSync(join('public', actor.modelImage)));
       assert.equal(actor.id, look.id);
+      assert.equal(actor.title, look.title);
       assert.equal(actor.weatherTag, '');
       assert.equal(actor.pieces.length, 3);
       assert.doesNotMatch(JSON.stringify(actor), /Kaggle|Polyvore|S[123] =/i);
@@ -56,21 +65,79 @@ test('home pins, photographs and dialog details stay together in different runwa
     const white = runway.find(actor => actor.id === 'look-2');
     assert.deepEqual(white.pieces.map(p => p.name), ['Áo thun trắng', 'Quần jeans xanh bạc', 'Sneaker đen mũi kem']);
   }
-  assert.equal(homeRunwayLooks(outfits, 0)[0].weatherTag, '0°C');
-  assert.deepEqual(homeRunwayLooks([], 20), []);
+  assert.equal(recommendedRunwayLooks(outfits, 0)[0].weatherTag, '0°C');
+  assert.deepEqual(recommendedRunwayLooks([], 20), []);
   assert.equal(JSON.stringify(wardrobe), before);
 });
 
 test('studio recommendations work without an event or location and keep the user’s own items', () => {
   const { outfits, lowOccasionWarning } = recommend();
   assert.ok(outfits.length && !lowOccasionWarning);
-  const studio = outfitsToRunwayLooks(outfits, 'any', null, false, '');
-  for (const [i, look] of studio.entries()) {
-    assert.equal(look.weatherTag + look.occasionTag, '');
-    assert.doesNotMatch(look.summaryNote, /°C|sự kiện|Đi học|Đi chơi|Thuyết trình/i);
-    assert.ok(Number.isFinite(outfits[i].score));
-    assert.deepEqual(look.pieces.map(p => p.id), ['top', 'bottom', 'footwear'].map(k => outfits[i].items[k].item_id));
-    assert.ok(look.pieces.every(p => wardrobe.some(item => p.id === item.item_id)));
+  const before = JSON.stringify({ wardrobe, outfits });
+  const available = filterItems(wardrobe, context.user_id);
+  for (const outfit of outfits) {
+    assert.ok(Number.isFinite(outfit.score));
+    assert.doesNotMatch(outfit.reasons.join(' '), /°C|sự kiện|Đi học|Đi chơi|Thuyết trình/i);
+    assert.deepEqual(outfit.item_ids, ['top', 'bottom', 'footwear'].map(k => outfit.items[k].item_id));
+  }
+  for (const look of recommendedRunwayLooks(outfits, null)) {
+    assert.equal(look.weatherTag, '');
+    const draft = closestWardrobeItems(look.id, available);
+    for (const [slot, item] of Object.entries(draft)) {
+      assert.equal(item.category, slot);
+      assert.ok(wardrobe.includes(item) && item.available && item.user_id === context.user_id);
+      assert.ok(look.pieces.every(p => p.id !== item.item_id));
+    }
+  }
+  assert.equal(closestWardrobeItems('look-1', filterItems([], context.user_id)), undefined);
+  assert.equal(closestWardrobeItems('missing', available), undefined);
+  assert.equal(JSON.stringify({ wardrobe, outfits }), before);
+});
+
+test('the same six photos, pins and detail rows render in both full and small stages', () => {
+  const shopOrder = looks.map(look => look.id);
+  assert.deepEqual(LANDING_RUNWAY_LOOKS.map(l => l.id), [1, 2, 3, 4, 5, 6].map(i => 'look-' + i));
+  assert.deepEqual(LANDING_RUNWAY_LOOKS[0].pieces.map(p => p.name),
+    ['Áo len xám đậm', 'Quần jeans xanh', 'Sneaker xám phối trắng']);
+  for (const [i, front] of LANDING_RUNWAY_LOOKS.entries()) {
+    const sequence = LANDING_RUNWAY_LOOKS.slice(i).concat(LANDING_RUNWAY_LOOKS.slice(0, i));
+    for (const compact of [true, false]) {
+      const html = renderToStaticMarkup(createElement(RunwayLookbookStage, { looks: sequence, compact }));
+      assert.equal((html.match(/role="group"/g) || []).length, 6);
+      assert.equal((html.match(/data-pin-btn="true"/g) || []).length, 3);
+      assert.ok(html.includes('Try the Look.') && html.includes('Vòng 3D') && html.includes('Trong bộ này'));
+      assert.doesNotMatch(html, /chỉ minh họa|Chọn trọn bộ này/);
+      for (const piece of front.pieces) {
+        assert.ok(html.includes('title="' + piece.name + '"'));
+        assert.ok(html.includes('aria-label="Xem ' + piece.name + '"'));
+        if (!compact) assert.ok(html.includes(piece.subtitle));
+      }
+    }
+  }
+  assert.deepEqual(shopOrder, [2, 5, 4, 1, 6, 3].map(i => 'look-' + i));
+  assert.deepEqual(looks.map(look => look.id), shopOrder);
+});
+
+test('Studio prefers matching items from all available clothes, never laundry or another user', () => {
+  const { outfits } = recommend();
+  const available = filterItems(wardrobe, context.user_id);
+  const draft = closestWardrobeItems('look-2', available);
+  assert.equal(draft.top.visual_type, 'tshirt');
+  assert.equal(draft.bottom.visual_type, 'jeans');
+  assert.equal(draft.footwear.visual_type, 'sneakers');
+  for (const model of LANDING_RUNWAY_LOOKS) {
+    const source = looks.find(photo => photo.id === model.id);
+    const matches = source.pieces.map(piece => ({
+      ...outfits[0].items[piece.slot], item_id: 'saved-' + piece.id, name: piece.name, swatch_hex: piece.swatch,
+      visual_type: piece.visual, color_group: piece.color, image_url: piecePhoto(model.id, piece.slot),
+    }));
+    const candidates = matches.flatMap(item => [
+      { ...item, available: false }, { ...item, user_id: 'other' }, item,
+    ]);
+    const filtered = filterItems([...wardrobe, ...candidates], context.user_id);
+    const items = closestWardrobeItems(model.id, filtered);
+    matches.forEach(item => assert.equal(items[item.category], item));
+    assert.equal(recommendedRunwayLooks([{ ...outfits[0], items }], null)[0].id, model.id);
   }
 });
 

@@ -20,7 +20,7 @@ import { GarmentVisual } from '../components/GarmentVisual';
 import { filterItems, getWeatherAdvisory, recommendOutfits } from '../engine/recommender';
 import { AFFILIATE_PRODUCTS } from '../data/mockData';
 import { RunwayLookbookStage } from '../components/RunwayLookbookStage';
-import { homeRunwayLooks } from '../data/runwayMedia';
+import { recommendedRunwayLooks } from '../data/runwayMedia';
 
 export const HomePage: React.FC = () => {
   const {
@@ -68,7 +68,7 @@ export const HomePage: React.FC = () => {
       new Set(),
       3
     );
-    return homeRunwayLooks(res.outfits, weather.temperature_c);
+    return recommendedRunwayLooks(res.outfits, weather.temperature_c);
   }, [wardrobe, userId, user, weather, records, algoVersion]);
 
   return (
@@ -176,16 +176,12 @@ export const HomePage: React.FC = () => {
         </div>}
       </motion.section>
 
-      {/* LIVE 3D RUNWAY PREVIEW FROM YOUR ACTUAL WARDROBE & WEATHER */}
+      {/* The wardrobe ranks the photographed looks without replacing their details. */}
       {liveHomeLooks.length > 0 && (
         <RunwayLookbookStage
           looks={liveHomeLooks}
-          heading="Gợi ý hôm nay."
-          subheading="Chạm vào số để xem từng món."
           ctaLabel="Mở Studio phối đồ"
           onSelectLook={() => setPage('studio')}
-          autoplayDefault={true}
-          compact={true}
         />
       )}
 

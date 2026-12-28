@@ -1,7 +1,7 @@
-import { useStageVisible } from '../components/stageMotion';
+import { RunwayLookbookStage } from '../components/RunwayLookbookStage';
 import { dialogFocus } from '../components/dialogFocus';
 import React, { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Check,
@@ -18,22 +18,8 @@ import { useAppStore } from '../context/AppStore';
 import { LANDING_RUNWAY_LOOKS } from '../data/runwayMedia';
 
 const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) => {
-  const panel = React.useRef<HTMLDivElement>(null);
-  const visible = useStageVisible(panel);
-  const [idx, setIdx] = useState(0);
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    if (!playing || !visible) return;
-    const id = setInterval(() => setIdx((i) => (i + 1) % LANDING_RUNWAY_LOOKS.length), 3600);
-    return () => clearInterval(id);
-  }, [playing, visible]);
-
-  const look = LANDING_RUNWAY_LOOKS[idx];
-  const nextLook = LANDING_RUNWAY_LOOKS[(idx + 1) % LANDING_RUNWAY_LOOKS.length];
-  const farLook = LANDING_RUNWAY_LOOKS[(idx + 2) % LANDING_RUNWAY_LOOKS.length];
-
   return (
-    <div ref={panel} className="relative hidden lg:flex flex-col justify-between rounded-[32px] border border-[#f3d5e1] bg-gradient-to-b from-[#fffafc] via-[#fff5f9] to-[#fce4ee] p-9 text-[#2e1a22] overflow-hidden shadow-sm">
+    <div className="relative hidden lg:flex flex-col justify-between gap-5 rounded-[32px] border border-[#f3d5e1] bg-gradient-to-b from-[#fffafc] via-[#fff5f9] to-[#fce4ee] p-5 xl:p-7 text-[#2e1a22] overflow-hidden shadow-sm">
       <div className="relative z-10">
         <span className="inline-flex items-center gap-2 rounded-full bg-[#fce8f0] border border-[#f3d5e1] px-3.5 py-1.5 text-[11px] font-mono-num font-bold uppercase tracking-wider text-[#c94f80]">
           <Sparkles className="h-3.5 w-3.5 text-[#d45d8a]" />
@@ -58,84 +44,7 @@ const AuthShowcasePanel: React.FC<{ mode: 'login' | 'register' }> = ({ mode }) =
         </h2>
       </div>
 
-      {/* Live Mini 3D Depth-of-Field Runway Stage */}
-      <div className="relative my-4 h-[330px] w-full overflow-hidden">
-        <motion.img
-          key={`far-${farLook.id}`}
-          src={farLook.modelImage}
-          alt=""
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 0.38, x: 0 }}
-          transition={{ duration: 0.7 }}
-          className="pointer-events-none absolute bottom-10 right-[6%] h-[200px] w-auto object-contain blur-[3px]"
-        />
-        <motion.img
-          key={`mid-${nextLook.id}`}
-          src={nextLook.modelImage}
-          alt=""
-          initial={{ opacity: 0, x: 35 }}
-          animate={{ opacity: 0.65, x: 0 }}
-          transition={{ duration: 0.65 }}
-          className="pointer-events-none absolute bottom-5 right-[22%] h-[255px] w-auto object-contain blur-[1.4px]"
-        />
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={look.id}
-            initial={{ opacity: 0, x: 45, scale: 0.92 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -45, scale: 1.03 }}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-2 left-[8%] h-[312px] inline-block"
-          >
-            <img
-              src={look.modelImage}
-              alt={look.title}
-              className="h-full w-auto object-contain drop-shadow-[0_22px_22px_rgba(158,59,99,0.2)]"
-            />
-            {look.pieces.map((piece, pieceIdx) => (
-              <span
-                key={piece.id}
-                style={{
-                  left: `${piece.pinX}%`,
-                  top: `${Math.min(piece.pinY, 90)}%`,
-                }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-[10px] font-mono-num font-bold text-[#c94f80] shadow-md ring-2 ring-[#f4a9c4]"
-              >
-                {pieceIdx + 1}
-              </span>
-            ))}
-          </motion.div>
-        </AnimatePresence>
-
-        <motion.div
-          key={`chip-${look.id}`}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="absolute bottom-3 right-3 rounded-2xl border border-[#f3d5e1] bg-white/95 px-4 py-2.5 shadow-lg shadow-[#d45d8a]/10 backdrop-blur-xs"
-        >
-          <div className="text-xs font-bold text-[#2e1a22]">{look.title}</div>
-          <div className="text-[11px] text-[#7a5b68]">{look.weatherTag}</div>
-        </motion.div>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-2" onFocusCapture={(event) => { if (event.target.matches(':focus-visible')) setPlaying(false); }}>
-        <div className="flex items-center gap-1.5">
-          {LANDING_RUNWAY_LOOKS.map((l, i) => (
-            <button
-              key={l.id}
-              type="button"
-              onClick={() => setIdx(i)}
-              className={`h-6 min-w-6 rounded-full transition-all cursor-pointer ${
-                i === idx ? 'w-7 bg-[#d45d8a]' : 'w-2 bg-[#ebb7cb]'
-              }`}
-              aria-label={l.title}
-            />
-          ))}
-        </div>
-        <button type="button" className="text-xs font-semibold text-brand-deep px-2 py-2" onClick={() => setPlaying(!playing)}>
-          {playing ? 'Tạm dừng' : 'Trình chiếu'}
-        </button>
-      </div>
+      <RunwayLookbookStage looks={LANDING_RUNWAY_LOOKS} compact />
     </div>
   );
 };
